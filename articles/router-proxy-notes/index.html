@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑 - XFLTD 技术笔记</title>
+<meta name="description" content="路由器上跑代理和电脑上不是一回事。128 MB 内存的老路由、PPPoE 的 MTU、以及 dnsmasq 的劫持顺序，是最容易翻车的三处。">
+<meta name="keywords" content="OpenWrt,软路由,dnsmasq,MTU,透明代理">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/articles/router-proxy-notes/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑 - XFLTD 技术笔记">
+<meta property="og:description" content="路由器上跑代理和电脑上不是一回事。128 MB 内存的老路由、PPPoE 的 MTU、以及 dnsmasq 的劫持顺序，是最容易翻车的三处。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/articles/router-proxy-notes/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑 - XFLTD 技术笔记">
+<meta name="twitter:description" content="路由器上跑代理和电脑上不是一回事。128 MB 内存的老路由、PPPoE 的 MTU、以及 dnsmasq 的劫持顺序，是最容易翻车的三处。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑", "description": "路由器上跑代理和电脑上不是一回事。128 MB 内存的老路由、PPPoE 的 MTU、以及 dnsmasq 的劫持顺序，是最容易翻车的三处。", "datePublished": "2026-10-30", "dateModified": "2026-11-18", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://xfltdjichang.com.cn/articles/router-proxy-notes/"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "XFLTD 线路运维组", "url": "https://xfltdjichang.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场", "logo": {"@type": "ImageObject", "url": "https://xfltdjichang.com.cn/assets/icon-512.png"}}, "keywords": "OpenWrt, 软路由, dnsmasq, MTU, 透明代理", "articleSection": "软路由", "wordCount": 1800}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "技术笔记", "item": "https://xfltdjichang.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑", "item": "https://xfltdjichang.com.cn/articles/router-proxy-notes/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <div class="layout">
+    <article class="post">
+      <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">技术笔记</a><em>/</em><span>在 OpenWrt 上跑代理…</span></nav>
+      <h1>在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑</h1>
+      <div class="post-meta"><span>2026-10-30</span><span>更新于 2026-11-18</span><span>约 9 分钟读完</span></div>
+      <div class="toc"><p>本文目录</p><ol><li><a href="#s1">坑一：内存不够，跑着跑着就重启</a></li><li><a href="#s2">坑二：MTU 与 PPPoE</a></li><li><a href="#s3">坑三：DNS 劫持顺序</a></li><li><a href="#s4">一段可用的最小配置思路</a></li><li><a href="#s5">什么情况下别用路由器方案</a></li></ol></div>
+      <div class="post-body">
+<p>把代理放到路由器上的好处很明显：电视、游戏机、智能音箱这些装不了客户端的设备也能走。但路由器是个资源受限的环境，照搬电脑上的做法经常出问题。这篇讲三个最常见的坑。</p>
+
+<h2 id="s1">坑一：内存不够，跑着跑着就重启</h2>
+<p>透明代理的核心要把所有流量在用户态过一遍，常驻内存跟规则集体积直接相关。实测数据：</p>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>规则集</th><th>常驻内存</th><th>128 MB 路由可用性</th></tr></thead>
+<tbody>
+<tr><td>精简（约 8 千条）</td><td>约 32 MB</td><td>可用，建议不开 TUN</td></tr>
+<tr><td>标准（约 4 万条）</td><td>约 68 MB</td><td>勉强，开 TUN 后会 OOM</td></tr>
+<tr><td>全量（约 20 万条）</td><td>约 180 MB</td><td>不可用</td></tr>
+</tbody>
+</table>
+</div>
+<p>128 MB 的老路由（比如一些百元级的 MT7621 设备）跑标准规则集就已经在悬崖边上了。判断方法：SSH 进去跑 <code>free -m</code>，看 available 那一列。低于 40 MB 就要考虑减规则，或者只对指定设备开代理。</p>
+<p>更省内存的做法是「按需代理」：只把电视和游戏机的内网 IP 加入代理列表，其他设备直连。这样规则集可以砍到几千条，内存立刻降下来。</p>
+
+<h2 id="s2">坑二：MTU 与 PPPoE</h2>
+<p>OpenWrt 自己拨号时接口 MTU 通常是 1492。透明代理如果再叠一层，实际可用 MSS 会更小。表现是：小包正常（网页能开），大包卡死（视频转圈、下载卡在 0）。</p>
+<p>处理办法是把代理的 MTU 显式设成 1400，并在防火墙里加一条 MSS clamping：</p>
+<pre><code>iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN   -j TCPMSS --clamp-mss-to-pmtu</code></pre>
+<p>如果是光猫拨号、路由器只是二级路由，那 MTU 一般是 1500，但上游光猫可能已经做了 NAT，这时 1420 更保险。判断方法：<code>ping -M do -s 1472 目标</code>，从 1472 往下试，找到不分片能通的最大值，加 28 就是实际 MTU。</p>
+
+<h2 id="s3">坑三：DNS 劫持顺序</h2>
+<p>透明代理要靠 DNS 劫持把域名流量引到自己这里。OpenWrt 上默认有 dnsmasq 在 53 端口，如果你再装一个 DNS 服务，两者会抢端口，结果是「有时候能解析有时候不能」。</p>
+<p>正确顺序是：让 dnsmasq 继续做本地缓存，把上游指向代理自己的 DNS 端口（比如 7874），不要直接把 dnsmasq 停掉。停掉之后 DHCP 下发的 DNS 会失效，局域网设备反而全断网。</p>
+<p>另一个常见问题是 IPv6。如果开了 IPv6 又没配代理，设备会优先走 IPv6 直连，表现是「代理开了但访问还是原 IP」。要么把 IPv6 的代理一并配上，要么在 LAN 上关掉 IPv6 通告。</p>
+
+<h2 id="s4">一段可用的最小配置思路</h2>
+<ol>
+  <li>装核心与 Luci 插件，先不动任何规则，确认 <code>/etc/init.d/xxx status</code> 是 running。</li>
+  <li>只加一条规则：把一个测试设备的 IP 走代理，其他直连。验证这台设备能通。</li>
+  <li>再加规则集，从精简版开始，观察 <code>free -m</code> 与 CPU 占用。</li>
+  <li>最后开 TUN 或透明代理的全量接管，这时候再压一次内存。</li>
+  <li>把 MTU 设成 1400，加上 MSS clamping，重启验证大文件下载。</li>
+</ol>
+<p>不要一步到位。路由器上的问题一旦出现，排查成本比电脑上高得多，因为你看不到界面，只能靠日志。</p>
+
+<h2 id="s5">什么情况下别用路由器方案</h2>
+<p>如果你只有一台电脑要用，路由器方案纯属给自己找麻烦：多一层转发、多一个故障点、还要维护规则集。路由器方案的价值在于「覆盖装不了客户端的设备」，没有这个需求就别上。</p>
+<p>另外，路由器 CPU 弱的时候，加密转发会把速度卡在 30–50 Mbps，这时候上再好的线路也没用。换设备比换线路更有效。</p>
+</div>
+      <div class="post-tags"><a href="./../../articles/">OpenWrt</a><a href="./../../articles/">软路由</a><a href="./../../articles/">dnsmasq</a><a href="./../../articles/">MTU</a><a href="./../../articles/">透明代理</a></div>
+      <div class="post-nav"><a href="./../../articles/clash-subscription-anatomy/">← 上一篇：一份 Clash 订阅里到底有什么，逐段拆给你看</a><a href="./../../articles/streaming-bandwidth-math/">下一篇：4K 到底要多少带宽：把数字算清楚再买套餐 →</a></div>
+    </article>
+    <aside class="side-sticky">
+      <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 圣何塞 四地中转，一份订阅全平台通用，晚高峰不挤。</p>
+  <ul>
+    <li><span>HK-01 香港</span><b>19 ms</b></li>
+    <li><span>JP-02 东京</span><b>33 ms</b></li>
+    <li><span>SG-03 新加坡</span><b>52 ms</b></li>
+    <li><span>US-04 圣何塞</span><b>138 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+      <div class="card">
+        <h3 style="font-size:15.5px">关于这些文章</h3>
+        <p style="font-size:13.6px">写的人就是值守线路的那几个人。数据来自入口机探测记录和工单复现，能贴的都贴了，不能贴的（涉及用户隐私）做了脱敏。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

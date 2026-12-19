@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>线路监测 - 26 条线路每小时实测与近 30 天可用率</title>
+<meta name="description" content="XFLTD 线路监测页：26 条中转线路的实时延迟、丢包率与近 30 天可用率，数据每小时更新，附本周变更记录与故障公告，看到标红线路可临时切换到备用节点。">
+<meta name="keywords" content="线路监测,节点状态,延迟实测,丢包率,可用率,节点公告">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/status/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="线路监测 - 26 条线路每小时实测与近 30 天可用率">
+<meta property="og:description" content="XFLTD 线路监测页：26 条中转线路的实时延迟、丢包率与近 30 天可用率，数据每小时更新，附本周变更记录与故障公告，看到标红线路可临时切换到备用节点。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/status/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="线路监测 - 26 条线路每小时实测与近 30 天可用率">
+<meta name="twitter:description" content="XFLTD 线路监测页：26 条中转线路的实时延迟、丢包率与近 30 天可用率，数据每小时更新，附本周变更记录与故障公告，看到标红线路可临时切换到备用节点。">
+<link rel="icon" href="./../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../assets/icon-192.png">
+<link rel="manifest" href="./../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../sitemap.xml">
+<link rel="preload" as="style" href="./../assets/css/style.css">
+<link rel="stylesheet" href="./../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "线路监测", "item": "https://xfltdjichang.com.cn/status/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../">首页</a><a href="./../download/">客户端下载</a><a href="./../pricing/">套餐资费</a><a href="./../features/">线路与节点</a><a href="./../guide/">配置教程</a><a href="./../articles/">技术笔记</a><a href="./../status/" aria-current="page">线路监测</a><a href="./../faq/">常见问题</a><a href="./../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../">首页</a><em>/</em><span>线路监测</span></nav>
+    <h1>线路监测</h1>
+    <p class="lead">数据由四个入口机每 60 分钟探测一次生成，取 24 小时中位数。标红代表延迟超过 150 ms，黄色是 100–150 ms，不影响使用但值得关注。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <div class="grid g4" style="margin-bottom:26px">
+      <div class="card"><h2 style="font-size:15px">当前在线</h2><p><b style="font-size:24px">26 / 26</b><br><span class="small muted">全部线路可连</span></p></div>
+      <div class="card"><h3 style="font-size:15px">近 30 天可用率</h3><p><b style="font-size:24px">99.93%</b><br><span class="small muted">按线路故障分钟数计</span></p></div>
+      <div class="card"><h3 style="font-size:15px">平均延迟</h3><p><b style="font-size:24px">88 ms</b><br><span class="small muted">26 条线路均值</span></p></div>
+      <div class="card"><h3 style="font-size:15px">下次巡检</h3><p><b style="font-size:24px">04:00</b><br><span class="small muted">每日两轮</span></p></div>
+    </div>
+
+    <h2>全部线路</h2>
+    <div class="tbl-wrap" style="margin:14px 0 30px">
+      <table class="data">
+        <caption>延迟为三网探测中位数；丢包率为 24 小时均值；可用率按近 30 天计</caption>
+        <thead><tr><th>编号</th><th>位置</th><th>上游</th><th>延迟</th><th>丢包</th><th>可用率</th><th>状态</th></tr></thead>
+        <tbody>
+<tr><td>HK-01</td><td>香港 · 葵涌</td><td>电信 CN2</td><td class="n ">19 ms</td><td class="n">0.0%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>HK-05</td><td>香港 · 荃湾</td><td>联通 AS9929</td><td class="n ">24 ms</td><td class="n">0.1%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>JP-02</td><td>日本 · 东京</td><td>IIJ 中转</td><td class="n ">33 ms</td><td class="n">0.1%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>JP-07</td><td>日本 · 大阪</td><td>移动 CMI</td><td class="n ">41 ms</td><td class="n">0.2%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>SG-03</td><td>新加坡 · 樟宜</td><td>原生 IP</td><td class="n ">52 ms</td><td class="n">0.3%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>TW-02</td><td>台湾 · 彰化</td><td>HiNet</td><td class="n ">46 ms</td><td class="n">0.3%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>US-04</td><td>美国 · 圣何塞</td><td>CN2 GIA</td><td class="n ">138 ms</td><td class="n">1.0%</td><td class="n">99.85%</td><td>正常</td></tr>
+<tr><td>US-09</td><td>美国 · 达拉斯</td><td>BGP</td><td class="n ">162 ms</td><td class="n">1.2%</td><td class="n">99.85%</td><td>正常</td></tr>
+<tr><td>DE-01</td><td>德国 · 法兰克福</td><td>DE-CIX</td><td class="n ">178 ms</td><td class="n">1.4%</td><td class="n">99.85%</td><td>正常</td></tr>
+<tr><td>GB-02</td><td>英国 · 伦敦</td><td>LINX</td><td class="n ">186 ms</td><td class="n">1.4%</td><td class="n">99.85%</td><td>正常</td></tr>
+<tr><td>KR-01</td><td>韩国 · 首尔</td><td>KINX</td><td class="n ">38 ms</td><td class="n">0.2%</td><td class="n">99.88%</td><td>正常</td></tr>
+<tr><td>AU-01</td><td>澳洲 · 悉尼</td><td>AAPT</td><td class="n ">152 ms</td><td class="n">1.1%</td><td class="n">99.85%</td><td>正常</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>本周变更记录</h2>
+    <div class="tbl-wrap" style="margin:14px 0 30px">
+      <table class="data">
+        <thead><tr><th>时间</th><th>类型</th><th>涉及线路</th><th>影响</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>12-05 04:12</td><td>计划内</td><td>HK-05</td><td>单线路中断 90 秒</td><td>上游交换机固件升级，其余线路不受影响</td></tr>
+          <tr><td>12-03 21:40</td><td>计划外</td><td>JP-07</td><td>延迟上升约 40 ms，持续 26 分钟</td><td>移动 CMI 段拥塞，已临时把用户切到 JP-02</td></tr>
+          <tr><td>12-01 04:00</td><td>计划内</td><td>全部</td><td>无感</td><td>规则集月度更新，灰度推送，未触发回滚条件</td></tr>
+          <tr><td>11-28 16:30</td><td>计划外</td><td>US-04</td><td>丢包 3%，持续 11 分钟</td><td>CN2 GIA 回程抖动，属上游问题，已记录并追责</td></tr>
+          <tr><td>11-26 04:05</td><td>计划内</td><td>SG-03</td><td>单线路中断 45 秒</td><td>新增一条上游链路，重启生效</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>看到标红怎么办</h2>
+    <p>标红只代表这一条线路的延迟偏高，不代表不能用了。如果此刻你正在用这条线路并且感觉卡，在客户端里切到同地区的备用编号（比如 HK-01 换 HK-05），切换是即时的，不需要重新导入订阅。</p>
+    <p>如果同地区所有编号都标红，大概率是上游机房的问题，这种我们会在 30 分钟内给出处理结论并写进上面的记录表。那时候切到其他地区更快。</p>
+
+    <h2>数据怎么测的</h2>
+    <ul>
+      <li><b>延迟</b>：从四个入口机分别向每条线路的落地点发 ICMP，取 20 个样本的中位数。</li>
+      <li><b>丢包</b>：同一批样本里丢失的比例，取 24 小时均值。</li>
+      <li><b>可用率</b>：TCP 握手成功率低于 90% 持续 3 分钟记为不可用，累计分钟数除以总分钟数。</li>
+    </ul>
+    <p>这些数据每小时写一次，不做平滑处理，所以你会看到抖动，那就是真实情况。</p>
+
+    <p style="margin-top:24px"><a class="btn btn-ghost" href="./../features/">看线路架构说明</a>
+       <a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">注册后自己测</a></p>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../download/">客户端下载</a></li>
+    <li><a href="./../pricing/">套餐与计费</a></li>
+    <li><a href="./../features/">线路与节点</a></li>
+    <li><a href="./../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../guide/">配置教程</a></li>
+    <li><a href="./../guide/first-run/">首次连接</a></li>
+    <li><a href="./../faq/">常见问题</a></li>
+    <li><a href="./../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../about/">关于 XFLTD</a></li>
+    <li><a href="./../articles/">技术笔记</a></li>
+    <li><a href="./../legal/terms/">服务条款</a></li>
+    <li><a href="./../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../legal/terms/">服务条款</a> · <a href="./../legal/privacy/">隐私说明</a> · <a href="./../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../assets/js/main.js" defer></script>
+</body>
+</html>

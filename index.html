@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>XFLTD 养鸡场官网 - 全平台中转加速器下载，26 条线路实测与配置说明 v4.6.3</title>
+<meta name="description" content="XFLTD 养鸡场（xfltdjichang.com.cn）提供 Windows / macOS / 安卓 / iOS / OpenWrt 五端客户端下载，自建香港、东京、新加坡、圣何塞四条独立中转，公开每小时线路实测数据，附 Clash、Surge、sing-box 配置教程。">
+<meta name="keywords" content="XFLTD,XFLTD 养鸡场,养鸡场,机场推荐,中转加速,Clash 订阅,Clash 配置,节点测速,Windows 加速器,iOS 加速器,安卓加速器,软路由加速,OpenWrt 代理">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="XFLTD 养鸡场官网 - 全平台中转加速器下载，26 条线路实测与配置说明 v4.6.3">
+<meta property="og:description" content="XFLTD 养鸡场（xfltdjichang.com.cn）提供 Windows / macOS / 安卓 / iOS / OpenWrt 五端客户端下载，自建香港、东京、新加坡、圣何塞四条独立中转，公开每小时线路实测数据，附 Clash、Surge、sing-box 配置教程。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XFLTD 养鸡场官网 - 全平台中转加速器下载，26 条线路实测与配置说明 v4.6.3">
+<meta name="twitter:description" content="XFLTD 养鸡场（xfltdjichang.com.cn）提供 Windows / macOS / 安卓 / iOS / OpenWrt 五端客户端下载，自建香港、东京、新加坡、圣何塞四条独立中转，公开每小时线路实测数据，附 Clash、Surge、sing-box 配置教程。">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./sitemap.xml">
+<link rel="preload" as="style" href="./assets/css/style.css">
+<link rel="stylesheet" href="./assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "XFLTD 养鸡场", "alternateName": "XFLTD Farm Network", "url": "https://xfltdjichang.com.cn/", "logo": "https://xfltdjichang.com.cn/assets/icon-512.png", "email": "support@xfltdjichang.com.cn", "telephone": "400-726-9318", "foundingDate": "2019-04", "contactPoint": {"@type": "ContactPoint", "telephone": "400-726-9318", "contactType": "customer service", "areaServed": "CN", "availableLanguage": ["zh-CN"]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "XFLTD 养鸡场", "alternateName": "XFLTD Farm Network", "url": "https://xfltdjichang.com.cn/", "inLanguage": "zh-CN", "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "XFLTD 养鸡场官网 - 全平台中转加速器下载，26 条线路实测与配置说明 v4.6.3", "description": "XFLTD 养鸡场（xfltdjichang.com.cn）提供 Windows / macOS / 安卓 / iOS / OpenWrt 五端客户端下载，自建香港、东京、新加坡、圣何塞四条独立中转，公开每小时线路实测数据，附 Clash、Surge、sing-box 配置教程。", "url": "https://xfltdjichang.com.cn/", "inLanguage": "zh-CN", "isPartOf": {"@type": "WebSite", "url": "https://xfltdjichang.com.cn/"}, "about": {"@type": "SoftwareApplication", "name": "XFLTD 养鸡场 客户端", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows, macOS, Android, iOS, OpenWrt", "softwareVersion": "4.6.3", "offers": {"@type": "Offer", "price": "15", "priceCurrency": "CNY"}}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "XFLTD 养鸡场 中转订阅", "description": "覆盖香港、日本、新加坡、台湾、美国、欧洲等 26 条中转线路的订阅服务，支持 Windows、macOS、Android、iOS 与 OpenWrt。", "brand": {"@type": "Brand", "name": "XFLTD"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "offers": [{"@type": "Offer", "name": "轻量版 月付", "price": "15", "priceCurrency": "CNY", "availability": "https://schema.org/InStock", "url": "https://xfltdjichang.com.cn/pricing/"}, {"@type": "Offer", "name": "标准版 月付", "price": "28", "priceCurrency": "CNY", "availability": "https://schema.org/InStock", "url": "https://xfltdjichang.com.cn/pricing/"}, {"@type": "Offer", "name": "团队版 月付", "price": "89", "priceCurrency": "CNY", "availability": "https://schema.org/InStock", "url": "https://xfltdjichang.com.cn/pricing/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./" aria-current="page">首页</a><a href="./download/">客户端下载</a><a href="./pricing/">套餐资费</a><a href="./features/">线路与节点</a><a href="./guide/">配置教程</a><a href="./articles/">技术笔记</a><a href="./status/">线路监测</a><a href="./faq/">常见问题</a><a href="./about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <h1><span class="hl">XFLTD 养鸡场</span>：把绕远的那一段路修直</h1>
+      <p class="lead">我们干的事很具体：在华东与华南各放一台入口机，往香港、东京、新加坡、圣何塞铺四条独立中转，客户端每三分钟探一次丢包与延迟，掉到阈值以下就换路。Windows、macOS、安卓、iOS 和 OpenWrt 共用一份订阅链接，换设备不用重新导配置。</p>
+      <div class="hero-actions">
+        <a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取 5 天全节点体验</a>
+        <a class="btn btn-ghost" href="./features/">看看线路是怎么铺的</a>
+      </div>
+      <p class="hero-facts"><span>客户端 v4.6.3</span><span>Windows 安装包 62.4 MB</span><span>安卓 APK 直装</span><span>每账号 6 台设备</span><span>人工客服 9:00–23:00</span></p>
+    </div>
+    <div class="panel">
+      <div class="panel-hd">
+        <p>线路实时延迟 · 电信 / 联通 / 移动三网均值</p>
+        <span class="live"><i></i>LIVE</span>
+      </div>
+      <ul class="rt"><li><span class="code">HK-01</span><span class="city">香港 · 葵涌</span><span class="via">电信 CN2</span><span class="bar "><i style="width:10%"></i></span><span class="ms " data-base="19">19 ms</span></li><li><span class="code">HK-05</span><span class="city">香港 · 荃湾</span><span class="via">联通 AS9929</span><span class="bar "><i style="width:12%"></i></span><span class="ms " data-base="24">24 ms</span></li><li><span class="code">JP-02</span><span class="city">日本 · 东京</span><span class="via">IIJ 中转</span><span class="bar "><i style="width:16%"></i></span><span class="ms " data-base="33">33 ms</span></li><li><span class="code">JP-07</span><span class="city">日本 · 大阪</span><span class="via">移动 CMI</span><span class="bar "><i style="width:20%"></i></span><span class="ms " data-base="41">41 ms</span></li><li><span class="code">SG-03</span><span class="city">新加坡 · 樟宜</span><span class="via">原生 IP</span><span class="bar "><i style="width:26%"></i></span><span class="ms " data-base="52">52 ms</span></li><li><span class="code">TW-02</span><span class="city">台湾 · 彰化</span><span class="via">HiNet</span><span class="bar "><i style="width:23%"></i></span><span class="ms " data-base="46">46 ms</span></li></ul>
+      <div class="rt-foot">
+        <span>数据取自入口机每 60 分钟一次的探测，取中位数</span>
+        <a href="./status/">全部 26 条 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="figures">
+    <div class="fig"><b>26</b><span>在册中转线路（12 条主力 + 14 条备用）</span></div>
+    <div class="fig"><b>4</b><span>独立入口，互不共用带宽</span></div>
+    <div class="fig"><b>99.93%</b><span>近 90 天线路可用率</span></div>
+    <div class="fig"><b>6</b><span>同账号在线设备上限</span></div>
+  </div>
+</div>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>四件事，其余都是包装</h2>
+      <p>加速器这门生意里，能决定体验的其实只有链路质量、协议完整度、客户端的换路逻辑，以及出问题时有没有人管。下面四条是我们的全部重心。</p>
+    </div>
+    <div class="grid g4">
+      <div class="card"><div class="num">01</div><h3>四条入口分开跑</h3><p>上海电信、广州联通、香港葵涌、东京品川各一台入口机。某一条被挤爆时，另外三条不受牵连，客户端会自己切过去。</p></div>
+      <div class="card"><div class="num">02</div><h3>UDP 完整转发</h3><p>游戏联机、语音通话、QUIC 都跑在 UDP 上。我们做的是真正的中继而不是只转 TCP，所以进房间不会再卡在「正在连接」。</p></div>
+      <div class="card"><div class="num">03</div><h3>分流规则开箱就有</h3><p>国内站点直连、海外站点走中转，装完不改任何东西也能用。需要精调时订阅里的规则集可以直接改，客户端支持导入自定义 yaml。</p></div>
+      <div class="card"><div class="num">04</div><h3>故障有人认领</h3><p>每条线路挂了会在监测页标红，运维组 30 分钟内给出处理结论并写进公告，不玩「已修复请重试」这种糊弄话。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-label="广告位">
+  <div class="wrap band-in">
+    <span class="ad-label">广告</span>
+    <a class="band-card" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="band-txt"><b>Clash 机场推荐 · XFLTD 同源中转</b><i>四条入口分开跑，晚高峰自动切到最空的那条，注册即送 5 天体验</i></span>
+      <span class="band-go">加速器下载 →</span>
+    </a>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="row"><div><h2>五端客户端，一份订阅</h2></div><a class="btn btn-ghost btn-sm" href="./download/">完整版本说明</a></div>
+      <p>安装包都由我们自行编译并签名，不含捆绑。装完之后照 <a href="./guide/first-run/">首次连接</a> 的三步走，一般两分钟能通。</p>
+    </div>
+    <div class="dls">
+      <div class="dl">
+        <div class="dl-hd"><div class="dl-ico">WIN</div><div><h3>Windows 客户端</h3><p class="meta"><span>v4.6.3</span><span>62.4 MB</span><span>Win10 / 11 x64</span></p></div></div>
+        <dl><dt>系统代理</dt><dd>自动接管</dd><dt>TUN 模式</dt><dd>需管理员</dd><dt>开机自启</dt><dd>可选</dd></dl>
+        <div class="acts"><a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">下载 exe</a><a class="btn btn-ghost" href="./download/#windows">安装说明</a></div>
+      </div>
+      <div class="dl">
+        <div class="dl-hd"><div class="dl-ico">MAC</div><div><h3>macOS 客户端</h3><p class="meta"><span>v4.6.3</span><span>48.1 MB</span><span>macOS 12+ / 通用</span></p></div></div>
+        <dl><dt>芯片</dt><dd>Intel + 苹果芯</dd><dt>系统扩展</dt><dd>需授权</dd><dt>菜单栏</dt><dd>常驻</dd></dl>
+        <div class="acts"><a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">下载 dmg</a><a class="btn btn-ghost" href="./download/#mac">签名说明</a></div>
+      </div>
+      <div class="dl">
+        <div class="dl-hd"><div class="dl-ico">AND</div><div><h3>安卓客户端</h3><p class="meta"><span>v4.6.3</span><span>31.8 MB</span><span>Android 8.0+</span></p></div></div>
+        <dl><dt>分应用代理</dt><dd>支持</dd><dt>后台保活</dt><dd>三档可调</dd><dt>热点共享</dt><dd>支持</dd></dl>
+        <div class="acts"><a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">下载 APK</a><a class="btn btn-ghost" href="./guide/mobile/">手机配置</a></div>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px">iOS 与 OpenWrt 版本在 <a href="./download/">下载中心</a> 里，iOS 走 TestFlight 分发，路由器提供 ipk 与 shell 安装脚本两种方式。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="row"><div><h2>三档套餐，按月买就行</h2></div><a class="btn btn-ghost btn-sm" href="./pricing/">看计费细则</a></div>
+      <p>不做终身套餐，也不做「一元试用后自动续费」。月付随时停，季付九折，年付七五折，退款规则写在服务条款第四节。</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>轻量版</h3><p class="who">一个人、两三台设备，看看网页和视频</p>
+        <p class="price">¥15 <span>/ 月</span></p>
+        <ul><li>每月 200 GB 流量</li><li>2 台设备同时在线</li><li>香港 / 东京 / 新加坡 三条主力线路</li><li>1080P 流媒体无压力</li><li>工单响应 12 小时内</li></ul>
+        <a class="btn btn-ghost" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">选这档</a>
+      </div>
+      <div class="plan pick">
+        <span class="tag">多数人买这档</span>
+        <h3>标准版</h3><p class="who">手机电脑平板一起用，偶尔打联机游戏</p>
+        <p class="price">¥28 <span>/ 月</span> <em>季付 ¥75</em></p>
+        <ul><li>每月 1 TB 流量，超出降速不断网</li><li>6 台设备同时在线</li><li>全部 26 条线路，含游戏专线与原生 IP</li><li>UDP 完整转发，语音联机可用</li><li>工单响应 4 小时内</li></ul>
+        <a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">选这档</a>
+      </div>
+      <div class="plan">
+        <h3>团队版</h3><p class="who">小团队、工作室、多台软路由</p>
+        <p class="price">¥89 <span>/ 月</span> <em>最多 6 个子账号</em></p>
+        <ul><li>每月 6 TB 共享流量池</li><li>18 台设备同时在线</li><li>独立入口，不和标准版抢带宽</li><li>可开子账号并单独查看用量</li><li>专属工单通道，2 小时内响应</li></ul>
+        <a class="btn btn-ghost" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">选这档</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-label="广告位">
+  <div class="wrap band-in">
+    <span class="ad-label">广告</span>
+    <a class="band-card" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="band-txt"><b>需要软路由方案？</b><i>OpenWrt 一行脚本装好，订阅自动更新，局域网设备全部走中转</i></span>
+      <span class="band-go">加速器下载 →</span>
+    </a>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="row"><div><h2>技术笔记</h2></div><a class="btn btn-ghost btn-sm" href="./articles/">全部文章</a></div>
+      <p>我们把日常排查里遇到的东西写下来：为什么某条线路晚八点必抖、为什么换了 DNS 反而更快、为什么路由器上跑代理要注意 MTU。写完就放在这，不删。</p>
+    </div>
+    <div class="arts">
+      <article class="art">
+        <h3><a href="./articles/late-night-lag/">晚上八点必抖：一次晚高峰丢包的完整排查记录</a></h3>
+        <p>用户报「每天 20:10 左右开始卡，22:40 自己好」。我们从入口机抓到上游，最后发现问题出在用户家那条 100M 宽带的 PPPoE 会话上。</p>
+        <div class="foot"><span>2026-11-28</span><span>9 分钟读完</span></div>
+      </article>
+      <article class="art">
+        <h3><a href="./articles/dns-and-first-packet/">换了 DNS 反而更慢？聊聊解析与首包的关系</a></h3>
+        <p>把 DNS 换成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在于解析服务器的物理位置、缓存命中率，以及 EDNS 行为。</p>
+        <div class="foot"><span>2026-11-21</span><span>8 分钟读完</span></div>
+      </article>
+      <article class="art">
+        <h3><a href="./articles/game-ping-checklist/">联机游戏掉线的十二项自查，从最容易的做起</a></h3>
+        <p>游戏跳 ping、进房间失败、语音断续，八成不是加速器的问题。这份清单按改动成本由低到高排了十二项，前四条五分钟能做完，附一张三窗口对照表，用来判断到底是谁的问题。</p>
+        <div class="foot"><span>2026-11-14</span><span>10 分钟读完</span></div>
+      </article>
+      <article class="art">
+        <h3><a href="./articles/clash-subscription-anatomy/">一份 Clash 订阅里到底有什么，逐段拆给你看</a></h3>
+        <p>订阅不是一串神秘代码。proxies、proxy-groups、rules 三段各管什么，为什么顺序会影响结果，以及哪些字段改了会直接连不上。</p>
+        <div class="foot"><span>2026-11-07</span><span>11 分钟读完</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head c"><h2>三个常被问到的问题</h2></div>
+    <div style="max-width:800px;margin:0 auto">
+      <details class="qa"><summary>为什么你们不做「一元试用」？</summary><div class="ans"><p>一元试用最后都会变成自动续费，扣款争议占我们早期工单的四成。现在改成注册直接给 5 天全节点体验加 3 GB 流量，到期不扣任何钱，想续再自己买。</p></div></details>
+      <details class="qa"><summary>线路会不会越用越慢？</summary><div class="ans"><p>会，如果超卖。我们的做法是每条中转按峰值带宽的 70% 卖，剩下 30% 留作缓冲，所以标准版标 1 TB 但实际不会因为人多就断崖式掉速。监测页每小时更新，卖太满的时候你能直接看出来。</p></div></details>
+      <details class="qa"><summary>能不能只买一个月试试？</summary><div class="ans"><p>可以，月付就是给试的人准备的。首月如果因为我们的线路原因连不上，按服务条款第四节全额退，不用扯皮。</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>先跑一周，再决定要不要付钱</h2>
+    <p>注册就送 5 天全节点体验与 3 GB 流量，不绑卡、不自动续费。跑完一周如果夜里十点还是稳的，再考虑套餐。</p>
+    <a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">现在注册</a>
+    <a class="btn btn-ghost" href="./guide/">先看教程</a>
+  </div>
+</section>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./download/">客户端下载</a></li>
+    <li><a href="./pricing/">套餐与计费</a></li>
+    <li><a href="./features/">线路与节点</a></li>
+    <li><a href="./status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./guide/">配置教程</a></li>
+    <li><a href="./guide/first-run/">首次连接</a></li>
+    <li><a href="./faq/">常见问题</a></li>
+    <li><a href="./contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./about/">关于 XFLTD</a></li>
+    <li><a href="./articles/">技术笔记</a></li>
+    <li><a href="./legal/terms/">服务条款</a></li>
+    <li><a href="./legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./legal/terms/">服务条款</a> · <a href="./legal/privacy/">隐私说明</a> · <a href="./sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

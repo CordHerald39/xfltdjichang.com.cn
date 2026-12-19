@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手机端配置 - 安卓 APK 安装与 iOS 描述文件信任</title>
+<meta name="description" content="安卓与 iOS 客户端配置教程：APK 安装与未知来源授权、后台保活设置、iOS 描述文件安装与手动信任、按需连接规则，以及锁屏断连、低电量模式失效等常见问题的处理。">
+<meta name="keywords" content="安卓配置,iOS 配置,APK 安装,描述文件信任,后台保活,按需连接">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/guide/mobile/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="手机端配置 - 安卓 APK 安装与 iOS 描述文件信任">
+<meta property="og:description" content="安卓与 iOS 客户端配置教程：APK 安装与未知来源授权、后台保活设置、iOS 描述文件安装与手动信任、按需连接规则，以及锁屏断连、低电量模式失效等常见问题的处理。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/guide/mobile/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="手机端配置 - 安卓 APK 安装与 iOS 描述文件信任">
+<meta name="twitter:description" content="安卓与 iOS 客户端配置教程：APK 安装与未知来源授权、后台保活设置、iOS 描述文件安装与手动信任、按需连接规则，以及锁屏断连、低电量模式失效等常见问题的处理。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "配置教程", "item": "https://xfltdjichang.com.cn/guide/"}, {"@type": "ListItem", "position": 3, "name": "手机端配置", "item": "https://xfltdjichang.com.cn/guide/mobile/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/" aria-current="page">配置教程</a><a href="./../../articles/">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../guide/">配置教程</a><em>/</em><span>手机端配置</span></nav>
+    <h1>手机端配置</h1>
+    <p class="lead">手机端的坑比电脑多，主要来自系统的省电策略和权限限制。按下面的顺序做，能避开绝大部分「连上一会儿就断」。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap prose">
+    <h2>安卓</h2>
+    <h3>安装</h3>
+    <ol>
+      <li>下载对应架构的 APK。近三年的手机基本都是 arm64，2018 年前的老机型用 armv7。</li>
+      <li>系统会提示「不允许安装未知来源应用」，去设置里允许当前浏览器或文件管理器安装。</li>
+      <li>安装完成后第一次打开，会请求 VPN 权限，必须允许，这是建立本地代理通道的前提。</li>
+    </ol>
+
+    <h3>后台保活</h3>
+    <p>这一步不做，锁屏十分钟后必断。不同厂商的设置路径不一样，但逻辑都是「把这个应用排除在省电策略之外」：</p>
+    <div class="tbl-wrap">
+      <table class="data">
+        <thead><tr><th>品牌</th><th>路径</th><th>要改的项</th></tr></thead>
+        <tbody>
+          <tr><td>小米 / Redmi</td><td>设置 → 应用设置 → 应用管理 → 找到客户端 → 省电策略</td><td>改为「无限制」，并允许「自启动」</td></tr>
+          <tr><td>OPPO / 一加</td><td>设置 → 电池 → 应用耗电管理 → 客户端</td><td>允许「后台运行」与「自动启动」</td></tr>
+          <tr><td>vivo / iQOO</td><td>设置 → 电池 → 后台高耗电 → 客户端</td><td>打开开关</td></tr>
+          <tr><td>华为 / 荣耀</td><td>设置 → 电池 → 应用启动管理 → 客户端</td><td>手动管理，三项全开</td></tr>
+          <tr><td>三星</td><td>设置 → 电池 → 后台使用限制</td><td>把客户端加入「永不休眠的应用」</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>分应用代理</h3>
+    <p>安卓客户端支持只让指定应用走代理。用处是：让国内 App 直连（不受影响），只让需要的那几个走中转。设置位置在「设置 → 分应用代理」，勾选需要代理的应用即可。</p>
+    <p>注意：勾选列表是「走代理的应用」，不是「直连的应用」，有些客户端两种模式都提供，看清楚标题再勾。</p>
+
+    <h2>iOS</h2>
+    <h3>安装与信任</h3>
+    <ol>
+      <li>从 TestFlight 安装客户端，或者按用户中心给的链接安装。</li>
+      <li>首次连接时会提示安装 VPN 配置描述文件，点「允许」并输入锁屏密码。</li>
+      <li>连接后如果状态一直显示「正在连接」，去 设置 → 通用 → VPN 与设备管理，确认配置已安装且开关是打开的。</li>
+    </ol>
+
+    <h3>按需连接</h3>
+    <p>iOS 的「按需连接」可以按网络条件自动开关代理，规则有三类：</p>
+    <ul>
+      <li><b>Wi-Fi 规则</b>：指定某些 SSID 下不连（比如公司网络），其他 Wi-Fi 下自动连。</li>
+      <li><b>蜂窝规则</b>：可以设成蜂窝下不连，省流量。</li>
+      <li><b>全局</b>：一直连。</li>
+    </ul>
+    <p>设置入口在 设置 → 通用 → VPN 与设备管理 → 选中配置 → 按需连接。这里的规则是按系统网络名匹配的，改了 Wi-Fi 名字要重新配。</p>
+
+    <h3>两个已知问题</h3>
+    <p><b>低电量模式会让按需连接失效。</b>iOS 在低电量模式下会限制后台网络活动，表现是锁屏后代理断掉、解锁后重连。要么关低电量模式，要么接受这个行为。</p>
+    <p><b>个人热点不经过代理。</b>iOS 的热点共享走的是另一套网络栈，代理不会作用于共享出去的流量。想让平板也走代理，得在平板上单独装客户端。</p>
+
+    <h2>移动网络下更耗电是正常的</h2>
+    <p>代理需要持续保持一条连接并做加解密，比直连多 8%–15% 的耗电属于正常范围。如果耗电明显超过这个比例，检查是不是开了全局模式——全局模式下每个后台应用的请求都要过一遍代理，唤醒次数会翻倍。</p>
+
+    <h2>还是连不上？</h2>
+    <p>先把系统代理关掉，确认不开代理时手机能正常上网；再看客户端里的节点是否有延迟数字；最后确认手机时间是否准确。这三项都正常还不行，提工单时附上机型和系统版本，我们这边能查到你的连接日志。</p>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

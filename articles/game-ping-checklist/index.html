@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>联机游戏掉线的十二项自查，从最容易的做起 - XFLTD 技术笔记</title>
+<meta name="description" content="游戏跳 ping、进房间失败、语音断续，八成不是加速器的问题。这份清单按改动成本由低到高排了十二项，前四条五分钟能做完，附一张三窗口对照表，用来判断到底是谁的问题。">
+<meta name="keywords" content="游戏加速,UDP,跳 ping,NAT 类型,丢包">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/articles/game-ping-checklist/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="联机游戏掉线的十二项自查，从最容易的做起 - XFLTD 技术笔记">
+<meta property="og:description" content="游戏跳 ping、进房间失败、语音断续，八成不是加速器的问题。这份清单按改动成本由低到高排了十二项，前四条五分钟能做完，附一张三窗口对照表，用来判断到底是谁的问题。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/articles/game-ping-checklist/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="联机游戏掉线的十二项自查，从最容易的做起 - XFLTD 技术笔记">
+<meta name="twitter:description" content="游戏跳 ping、进房间失败、语音断续，八成不是加速器的问题。这份清单按改动成本由低到高排了十二项，前四条五分钟能做完，附一张三窗口对照表，用来判断到底是谁的问题。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "联机游戏掉线的十二项自查，从最容易的做起", "description": "游戏跳 ping、进房间失败、语音断续，八成不是加速器的问题。这份清单按改动成本由低到高排了十二项，前四条五分钟能做完，附一张三窗口对照表，用来判断到底是谁的问题。", "datePublished": "2026-11-14", "dateModified": "2026-11-25", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://xfltdjichang.com.cn/articles/game-ping-checklist/"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "XFLTD 线路运维组", "url": "https://xfltdjichang.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场", "logo": {"@type": "ImageObject", "url": "https://xfltdjichang.com.cn/assets/icon-512.png"}}, "keywords": "游戏加速, UDP, 跳 ping, NAT 类型, 丢包", "articleSection": "场景调优", "wordCount": 1800}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "技术笔记", "item": "https://xfltdjichang.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "联机游戏掉线的十二项自查，从最容易的做起", "item": "https://xfltdjichang.com.cn/articles/game-ping-checklist/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <div class="layout">
+    <article class="post">
+      <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">技术笔记</a><em>/</em><span>联机游戏掉线的十二项自查，从…</span></nav>
+      <h1>联机游戏掉线的十二项自查，从最容易的做起</h1>
+      <div class="post-meta"><span>2026-11-14</span><span>更新于 2026-11-25</span><span>约 10 分钟读完</span></div>
+      <div class="toc"><p>本文目录</p><ol><li><a href="#s1">第一梯队：不花钱，五分钟能做完</a></li><li><a href="#s2">第二梯队：改设置，十分钟</a></li><li><a href="#s3">第三梯队：需要换线路或换设备</a></li><li><a href="#s4">怎么判断是不是我们的问题</a></li><li><a href="#s5">关于「跳 ping」的一个误解</a></li></ol></div>
+      <div class="post-body">
+<p>每天都有用户说「你们加速器打游戏老掉线」。我们统计了最近三个月 214 张游戏类工单，最后确认属于我们线路问题的只有 31 张，剩下 183 张里，本地网络占 96 张、客户端设置占 54 张、游戏服务器自身波动占 33 张。所以这份清单按「先查自己」的顺序写。</p>
+
+<h2 id="s1">第一梯队：不花钱，五分钟能做完</h2>
+<ol>
+  <li><b>用有线，别用 Wi-Fi。</b>2.4G 频段在晚上被邻居的路由器和微波炉轮流干扰，丢包 1%–3% 很常见，而游戏对丢包比对延迟敏感得多。这一条能解决我们统计里近三成的案例。</li>
+  <li><b>关掉后台下载。</b>Windows 更新、Steam 预载、网盘同步，任何一个都能把你 100M 的带宽吃满。任务管理器 → 性能 → 以太网，看有没有跑满。</li>
+  <li><b>确认走的是 UDP。</b>很多游戏联机走 UDP，如果你的客户端或规则只转 TCP，表现就是「能登录、进不去房间」。检查客户端里 UDP 转发是否开启。</li>
+  <li><b>关掉「智能多线程加速」之类的功能。</b>部分客户端会把一个游戏的流量拆到多条线路，延迟反而因为乱序而升高。单线路更稳。</li>
+</ol>
+
+<h2 id="s2">第二梯队：改设置，十分钟</h2>
+<ol start="5">
+  <li><b>把游戏进程加入直连或代理白名单。</b>分应用代理如果没覆盖到游戏主程序，游戏走直连、语音走代理，就会出现「人在动、队友听不见」。</li>
+  <li><b>检查 NAT 类型。</b>在游戏里看网络状态，如果是「严格 / Strict」，说明端口没通。在路由器上给游戏机或 PC 设固定内网 IP 并开 UPnP，或者直接把它设为 DMZ 主机（仅测试用）。</li>
+  <li><b>TUN 模式与系统代理二选一。</b>两个都开等于套两层，CPU 占用翻倍，帧数会掉。</li>
+  <li><b>MTU 调到 1400。</b>PPPoE 拨号的环境尤其要试，理由在另一篇 <a href="./../../articles/late-night-lag/">晚高峰丢包排查</a> 里写过了。</li>
+</ol>
+
+<h2 id="s3">第三梯队：需要换线路或换设备</h2>
+<ol start="9">
+  <li><b>按运营商选入口。</b>电信走 CN2，联通走 AS9929，移动走 CMI。跨运营商硬连，白天可能还行，晚高峰一定抖。</li>
+  <li><b>就近不如就路由。</b>物理距离近但绕路的线路，比距离远但直连的差。测一下 <code>tracert</code>，看跳数和有没有绕到别的省。</li>
+  <li><b>路由器性能。</b>百元路由跑加密转发，单核跑满就丢包。判断方法：跑代理时看路由器 CPU 占用，超过 80% 就该换了。</li>
+  <li><b>换 DNS 没用就别折腾 DNS。</b>游戏用的是 IP 直连或游戏自带的域名解析，改系统 DNS 对游戏内连接几乎无影响。</li>
+</ol>
+
+<h2 id="s4">怎么判断是不是我们的问题</h2>
+<p>给一个可操作的判据：在掉线的同一时刻，同时开三个窗口持续 ping —— 本地网关、入口机、游戏服务器。三份结果对照：</p>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>网关</th><th>入口机</th><th>游戏服务器</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>正常</td><td>正常</td><td>丢包</td><td>游戏服务器或它上游的问题，换线路可能有效</td></tr>
+<tr><td>正常</td><td>丢包</td><td>丢包</td><td>我们的线路问题，提工单，附时间点</td></tr>
+<tr><td>丢包</td><td>丢包</td><td>丢包</td><td>你本地网络问题，先查 Wi-Fi 和路由器</td></tr>
+<tr><td>正常</td><td>正常</td><td>正常</td><td>不是网络问题，查游戏客户端或显卡驱动</td></tr>
+</tbody>
+</table>
+</div>
+<p>这个表看着简单，但能省掉大量来回。提工单时把三份 ping 结果和时间点一起贴上，我们复现的速度会快很多。</p>
+
+<h2 id="s5">关于「跳 ping」的一个误解</h2>
+<p>很多人把延迟从 40 ms 突然跳到 200 ms 再回来，叫「跳 ping」。这通常不是带宽不够，而是路由抖动或队列堆积。前者你改不了，只能换线路；后者往往是本地设备在排队，比如路由器 CPU 跑满。所以看到跳 ping，先看路由器负载，再看线路。</p>
+
+<p>最后一句实话：竞技类游戏对延迟的容忍度比想象中高，对丢包和抖动的容忍度比想象中低。优化方向应该是「稳」而不是「快」。</p>
+</div>
+      <div class="post-tags"><a href="./../../articles/">游戏加速</a><a href="./../../articles/">UDP</a><a href="./../../articles/">跳 ping</a><a href="./../../articles/">NAT 类型</a><a href="./../../articles/">丢包</a></div>
+      <div class="post-nav"><a href="./../../articles/dns-and-first-packet/">← 上一篇：换了 DNS 反而更慢？聊聊解析与首包的关系</a><a href="./../../articles/clash-subscription-anatomy/">下一篇：一份 Clash 订阅里到底有什么，逐段拆给你看 →</a></div>
+    </article>
+    <aside class="side-sticky">
+      <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 圣何塞 四地中转，一份订阅全平台通用，晚高峰不挤。</p>
+  <ul>
+    <li><span>HK-01 香港</span><b>19 ms</b></li>
+    <li><span>JP-02 东京</span><b>33 ms</b></li>
+    <li><span>SG-03 新加坡</span><b>52 ms</b></li>
+    <li><span>US-04 圣何塞</span><b>138 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+      <div class="card">
+        <h3 style="font-size:15.5px">关于这些文章</h3>
+        <p style="font-size:13.6px">写的人就是值守线路的那几个人。数据来自入口机探测记录和工单复现，能贴的都贴了，不能贴的（涉及用户隐私）做了脱敏。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>线路与节点 - 四入口架构、中转选型与 26 条线路清单</title>
+<meta name="description" content="XFLTD 养鸡场线路说明：上海电信、广州联通、香港葵涌、东京品川四个入口如何分工，CN2 GIA / AS9929 / CMI / IIJ 各适合什么场景，附 26 条线路的完整清单与延迟区间。">
+<meta name="keywords" content="机场线路,中转节点,CN2 GIA,AS9929,CMI,IIJ,BGP 中转,节点清单,线路架构">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/features/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="线路与节点 - 四入口架构、中转选型与 26 条线路清单">
+<meta property="og:description" content="XFLTD 养鸡场线路说明：上海电信、广州联通、香港葵涌、东京品川四个入口如何分工，CN2 GIA / AS9929 / CMI / IIJ 各适合什么场景，附 26 条线路的完整清单与延迟区间。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/features/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="线路与节点 - 四入口架构、中转选型与 26 条线路清单">
+<meta name="twitter:description" content="XFLTD 养鸡场线路说明：上海电信、广州联通、香港葵涌、东京品川四个入口如何分工，CN2 GIA / AS9929 / CMI / IIJ 各适合什么场景，附 26 条线路的完整清单与延迟区间。">
+<link rel="icon" href="./../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../assets/icon-192.png">
+<link rel="manifest" href="./../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../sitemap.xml">
+<link rel="preload" as="style" href="./../assets/css/style.css">
+<link rel="stylesheet" href="./../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "线路与节点", "item": "https://xfltdjichang.com.cn/features/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../">首页</a><a href="./../download/">客户端下载</a><a href="./../pricing/">套餐资费</a><a href="./../features/" aria-current="page">线路与节点</a><a href="./../guide/">配置教程</a><a href="./../articles/">技术笔记</a><a href="./../status/">线路监测</a><a href="./../faq/">常见问题</a><a href="./../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../">首页</a><em>/</em><span>线路与节点</span></nav>
+    <h1>线路与节点</h1>
+    <p class="lead">这一页讲清楚我们用了什么、为什么这么选、以及什么情况下你换了线路反而更慢。不堆术语，能验证的都给了判断方法。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <h2>四个入口怎么分工</h2>
+    <p>入口机决定了你从家到「中转起点」这一段的质量，这一段往往比出国那一段更容易出问题。我们放了两台在国内、两台在境外，逻辑是这样：</p>
+    <div class="grid g2" style="margin:18px 0 26px">
+      <div class="card"><h3>上海电信入口</h3><p>接电信 163 骨干，主要服务华东与华中。晚高峰 20:00–23:00 会做 15% 的带宽预留，宁可少卖也不让它挤爆。</p></div>
+      <div class="card"><h3>广州联通入口</h3><p>接联通 AS9929，华南与西南用户走这条通常比走上海少 8–15 ms。移动用户也可以连，但延迟会比走香港入口高。</p></div>
+      <div class="card"><h3>香港葵涌入口</h3><p>离内地最近，物理距离短，适合实时性要求高的场景：语音、竞技类游戏、远程桌面。三条上游分别走 CN2、AS9929、CMI。</p></div>
+      <div class="card"><h3>东京品川入口</h3><p>服务日本本地业务（日服游戏、日区流媒体）。走 IIJ 与 NTT 双上游，晚高峰对国内的回程比香港稳一些。</p></div>
+    </div>
+    <p>客户端会按「丢包优先、延迟其次」的顺序挑入口，而不是简单选延迟最低的。原因是延迟低但丢 3% 的线路，实际体验比延迟高 10 ms 但零丢包的线路差得多。</p>
+
+    <h2>传输协议与中转类型</h2>
+    <p>我们同时支持 SS-2022、Trojan、VLESS+Reality 三种入站，订阅里按线路自动分配，不需要你手动选。中转层面分四类：</p>
+    <div class="tbl-wrap" style="margin:16px 0 26px">
+      <table class="data">
+        <thead><tr><th>类型</th><th>适合</th><th>实测特征</th><th>用在哪</th></tr></thead>
+        <tbody>
+          <tr><td>CN2 GIA</td><td>对稳定性要求高的场景</td><td>回程全程走 59.43 段，晚高峰抖动小，价格贵</td><td>香港 HK-01、圣何塞 US-04</td></tr>
+          <tr><td>AS9929</td><td>联通用户、华南地区</td><td>联通精品网，单线程速度好，电信用户走会绕</td><td>香港 HK-05、广州入口</td></tr>
+          <tr><td>CMI</td><td>移动用户</td><td>移动国际线路，白天很好，晚高峰偶有抖动</td><td>东京 JP-07、香港备用</td></tr>
+          <tr><td>IIJ / NTT</td><td>日本本地与日区业务</td><td>日本境内延迟低，回国段取决于上游</td><td>东京 JP-02</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>所以同一条「香港」线路，电信用户和移动用户的体验可能差一倍。订阅里给每条线路标了推荐运营商，客户端也会读你当前的出口 ASN 做排序。</p>
+
+    <h2>26 条线路清单</h2>
+    <p>下表是全部在册线路，延迟为 2026 年 11 月三网探测的中位数。标「备」的是容量较小的备用线路，主力线路故障时才会出现在订阅里。</p>
+    <div class="tbl-wrap" style="margin:16px 0 26px">
+      <table class="data">
+        <caption>数据来源：入口机每 60 分钟探测一次，取 24 小时中位数</caption>
+        <thead><tr><th>编号</th><th>位置</th><th>上游</th><th>延迟中位数</th><th>推荐运营商</th><th>状态</th></tr></thead>
+        <tbody>
+<tr><td>HK-01</td><td>香港 · 葵涌</td><td>电信 CN2</td><td class="n">19 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>HK-05</td><td>香港 · 荃湾</td><td>联通 AS9929</td><td class="n">24 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>JP-02</td><td>日本 · 东京</td><td>IIJ 中转</td><td class="n">33 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>JP-07</td><td>日本 · 大阪</td><td>移动 CMI</td><td class="n">41 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>SG-03</td><td>新加坡 · 樟宜</td><td>原生 IP</td><td class="n">52 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>TW-02</td><td>台湾 · 彰化</td><td>HiNet</td><td class="n">46 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>US-04</td><td>美国 · 圣何塞</td><td>CN2 GIA</td><td class="n">138 ms</td><td>电信</td><td>主力</td></tr>
+<tr><td>US-09</td><td>美国 · 达拉斯</td><td>BGP</td><td class="n">162 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>DE-01</td><td>德国 · 法兰克福</td><td>DE-CIX</td><td class="n">178 ms</td><td>联通</td><td>主力</td></tr>
+<tr><td>GB-02</td><td>英国 · 伦敦</td><td>LINX</td><td class="n">186 ms</td><td>电信</td><td>主力</td></tr>
+<tr><td>KR-01</td><td>韩国 · 首尔</td><td>KINX</td><td class="n">38 ms</td><td>联通</td><td>主力</td></tr>
+<tr><td>AU-01</td><td>澳洲 · 悉尼</td><td>AAPT</td><td class="n">152 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>HK-08</td><td>香港 · 将军澳</td><td>CMI</td><td class="n">27 ms</td><td>移动</td><td>备</td></tr>
+<tr><td>HK-12</td><td>香港 · 沙田</td><td>CN2 GT</td><td class="n">31 ms</td><td>电信</td><td>备</td></tr>
+<tr><td>JP-11</td><td>日本 · 琦玉</td><td>NTT</td><td class="n">45 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>SG-06</td><td>新加坡 · 裕廊</td><td>SingTel</td><td class="n">57 ms</td><td>电信</td><td>备</td></tr>
+<tr><td>TW-05</td><td>台湾 · 台北</td><td>HiNet</td><td class="n">43 ms</td><td>全运营商</td><td>主力</td></tr>
+<tr><td>US-12</td><td>美国 · 洛杉矶</td><td>CN2 GIA</td><td class="n">149 ms</td><td>电信</td><td>主力</td></tr>
+<tr><td>US-15</td><td>美国 · 西雅图</td><td>Cogent</td><td class="n">158 ms</td><td>联通</td><td>备</td></tr>
+<tr><td>CA-01</td><td>加拿大 · 多伦多</td><td>Bell</td><td class="n">196 ms</td><td>全运营商</td><td>备</td></tr>
+<tr><td>DE-04</td><td>德国 · 柏林</td><td>DE-CIX</td><td class="n">181 ms</td><td>联通</td><td>备</td></tr>
+<tr><td>NL-02</td><td>荷兰 · 阿姆斯特丹</td><td>AMS-IX</td><td class="n">189 ms</td><td>电信</td><td>备</td></tr>
+<tr><td>FR-01</td><td>法国 · 巴黎</td><td>Orange</td><td class="n">194 ms</td><td>全运营商</td><td>备</td></tr>
+<tr><td>KR-04</td><td>韩国 · 釜山</td><td>KT</td><td class="n">42 ms</td><td>联通</td><td>备</td></tr>
+<tr><td>AU-03</td><td>澳洲 · 墨尔本</td><td>Telstra</td><td class="n">163 ms</td><td>全运营商</td><td>备</td></tr>
+<tr><td>AE-01</td><td>阿联酋 · 迪拜</td><td>Etisalat</td><td class="n">211 ms</td><td>全运营商</td><td>备</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>什么情况下换线路反而更慢</h2>
+    <ul>
+      <li><b>只看延迟数字。</b>测速工具测的是 ICMP，跟实际 TCP 握手不是一回事。延迟 20 ms 但丢包 5% 的线路，下载会比 35 ms 零丢包的慢。</li>
+      <li><b>跨运营商硬连。</b>移动宽带连 AS9929 的香港入口，绕路程度比连 CMI 高一倍，延迟数字好看但吞吐上不去。</li>
+      <li><b>开了 TUN 又开了系统代理。</b>两层代理叠加，所有流量被处理两遍，CPU 占用翻倍，速度自然掉。</li>
+      <li><b>规则集太激进。</b>把国内 CDN 也塞进代理，等于花钱买慢。默认规则集已经把常见国内域名排除，别自己全删了。</li>
+    </ul>
+
+    <h2>我们不做的事</h2>
+    <p>不做「不限流量」的宣传。中转带宽是按月买的固定值，说无限流量的，要么限速到没法用，要么超卖到所有人都慢。</p>
+    <p>不承诺「解锁全部流媒体」。流媒体平台的反代检测一直在变，我们能保证的是线路本身可用，具体某个平台能不能看，以实际测试为准，监测页每周更新一次可用性记录。</p>
+    <p>不接「保证 4K 无缓冲」这种承诺。4K 需要稳定 25 Mbps 以上，能不能达到取决于你本地宽带、Wi-Fi 质量、以及目标站点的 CDN 调度，我们只能保证自己这一段不拖后腿。</p>
+
+    <p style="margin-top:26px"><a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">实际跑一下看看</a>
+       <a class="btn btn-ghost" href="./../status/">查当前线路状态</a></p>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../download/">客户端下载</a></li>
+    <li><a href="./../pricing/">套餐与计费</a></li>
+    <li><a href="./../features/">线路与节点</a></li>
+    <li><a href="./../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../guide/">配置教程</a></li>
+    <li><a href="./../guide/first-run/">首次连接</a></li>
+    <li><a href="./../faq/">常见问题</a></li>
+    <li><a href="./../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../about/">关于 XFLTD</a></li>
+    <li><a href="./../articles/">技术笔记</a></li>
+    <li><a href="./../legal/terms/">服务条款</a></li>
+    <li><a href="./../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../legal/terms/">服务条款</a> · <a href="./../legal/privacy/">隐私说明</a> · <a href="./../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../assets/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>配置教程 - 从注册到连通的三步流程，附各平台入口</title>
+<meta name="description" content="XFLTD 配置教程总览：注册后拿到订阅链接，按平台选择客户端导入，验证连通并做基础分流设置；分 Windows、macOS、安卓、iOS、OpenWrt 五个平台的详细步骤。">
+<meta name="keywords" content="加速器教程,订阅导入,客户端配置,首次连接,分流规则,节点选择">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/guide/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="配置教程 - 从注册到连通的三步流程，附各平台入口">
+<meta property="og:description" content="XFLTD 配置教程总览：注册后拿到订阅链接，按平台选择客户端导入，验证连通并做基础分流设置；分 Windows、macOS、安卓、iOS、OpenWrt 五个平台的详细步骤。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/guide/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="配置教程 - 从注册到连通的三步流程，附各平台入口">
+<meta name="twitter:description" content="XFLTD 配置教程总览：注册后拿到订阅链接，按平台选择客户端导入，验证连通并做基础分流设置；分 Windows、macOS、安卓、iOS、OpenWrt 五个平台的详细步骤。">
+<link rel="icon" href="./../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../assets/icon-192.png">
+<link rel="manifest" href="./../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../sitemap.xml">
+<link rel="preload" as="style" href="./../assets/css/style.css">
+<link rel="stylesheet" href="./../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "配置教程", "item": "https://xfltdjichang.com.cn/guide/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../">首页</a><a href="./../download/">客户端下载</a><a href="./../pricing/">套餐资费</a><a href="./../features/">线路与节点</a><a href="./../guide/" aria-current="page">配置教程</a><a href="./../articles/">技术笔记</a><a href="./../status/">线路监测</a><a href="./../faq/">常见问题</a><a href="./../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../">首页</a><em>/</em><span>配置教程</span></nav>
+    <h1>配置教程</h1>
+    <p class="lead">整个流程只有三步：拿订阅、导客户端、验证。下面先讲通用部分，再按平台分流到各自的详细页面。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap">
+    <h2>三步走</h2>
+    <ol class="steps">
+      <li><b>拿到订阅链接</b><p>注册后在用户中心 → 我的订阅，复制那条以 <code>https://</code> 开头的链接。不要复制「Clash 配置下载」按钮的地址，那个是导出文件用的，不是订阅。</p></li>
+      <li><b>导入客户端</b><p>打开客户端 → 配置 → 从 URL 导入，粘贴链接。导入成功后节点列表会出现 26 条线路，如果只有几条，多半是订阅还没生效，等一分钟再更新一次。</p></li>
+      <li><b>验证连通</b><p>先点「测延迟」，全部超时说明本地网络或订阅地址有问题；有延迟数值但打不开网页，检查是否开了系统代理或 TUN。这一步的判据在下面。</p></li>
+    </ol>
+
+    <h2 style="margin-top:2em">三步之后的验证清单</h2>
+    <div class="tbl-wrap" style="margin:14px 0 26px">
+      <table class="data">
+        <thead><tr><th>检查项</th><th>怎么看</th><th>不正常说明什么</th></tr></thead>
+        <tbody>
+          <tr><td>节点数</td><td>节点列表条数应为 26（团队版可能更多）</td><td>订阅未生效或被截断</td></tr>
+          <tr><td>延迟数值</td><td>点测延迟，每条都有数字</td><td>全部超时通常是本地网络问题</td></tr>
+          <tr><td>出口 IP</td><td>访问任意查 IP 的站点，看是否变成线路所在地</td><td>没变说明代理没生效，或规则把你直连了</td></tr>
+          <tr><td>UDP 可用</td><td>用支持 UDP 的应用（语音、游戏）实测</td><td>只有 TCP 能通说明节点没开 UDP 转发</td></tr>
+          <tr><td>分流正确</td><td>访问国内站点应走直连，速度不受影响</td><td>国内站点也变慢，说明规则集没生效</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>按平台进入</h2>
+    <div class="grid g2" style="margin:14px 0 26px">
+      <div class="card"><h3><a href="./../guide/first-run/">首次连接：通用三步</a></h3><p>不管你用哪个平台，这三步是一样的。先看这个，再看平台页。</p></div>
+      <div class="card"><h3><a href="./../guide/mobile/">手机端配置（安卓 / iOS）</a></h3><p>安卓的 APK 安装与后台保活，iOS 的描述文件信任与按需连接。</p></div>
+      <div class="card"><h3><a href="./../guide/router/">路由器配置（OpenWrt）</a></h3><p>ipk 安装、订阅自动更新、MTU 调整与局域网透明代理。</p></div>
+      <div class="card"><h3><a href="./../articles/clash-subscription-anatomy/">订阅文件里有什么</a></h3><p>想自己改规则、改分组的话，先读这篇再动手。</p></div>
+    </div>
+
+    <h2>常见卡点</h2>
+    <details class="qa"><summary>导入时提示「配置格式错误」</summary><div class="ans"><p>九成是复制链接时多了空格或换行。把链接粘到记事本里看一下，应该是一整行没有断。另外确认你用的是 Clash 类客户端而不是 v2rayN，两者订阅格式不同。</p></div></details>
+    <details class="qa"><summary>测延迟全部超时，但能上网页</summary><div class="ans"><p>延迟测试走的是 ICMP 或 HTTP HEAD，有些节点屏蔽了 ICMP。如果网页能开、只是测延迟超时，说明节点是好的，客户端显示问题，忽略即可。</p></div></details>
+    <details class="qa"><summary>导入后国内网站变慢</summary><div class="ans"><p>说明所有流量都被代理了。检查客户端的「模式」是不是设成了全局，改成规则模式；或者订阅里的规则集没有被加载，重新更新一次订阅。</p></div></details>
+    <details class="qa"><summary>连上了但游戏进不去房间</summary><div class="ans"><p>先看节点是否开了 UDP 转发（我们的主力线路都开了），再看客户端是否开启了 TUN 模式。系统代理模式只接管 TCP，UDP 会漏出去。</p></div></details>
+
+    <h2>需要人帮忙的时候</h2>
+    <p>先看 <a href="./../faq/">常见问题</a>，八成的疑问在那里。还不行就提工单，写清楚：操作系统与版本、客户端版本、节点编号、故障现象、以及你做过哪些操作。有这些信息我们基本能一次定位，没有的话得来回问三轮。</p>
+    <p style="margin-top:22px"><a class="btn btn-main" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">注册并领取体验</a>
+       <a class="btn btn-ghost" href="./../faq/">先看常见问题</a></p>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../download/">客户端下载</a></li>
+    <li><a href="./../pricing/">套餐与计费</a></li>
+    <li><a href="./../features/">线路与节点</a></li>
+    <li><a href="./../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../guide/">配置教程</a></li>
+    <li><a href="./../guide/first-run/">首次连接</a></li>
+    <li><a href="./../faq/">常见问题</a></li>
+    <li><a href="./../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../about/">关于 XFLTD</a></li>
+    <li><a href="./../articles/">技术笔记</a></li>
+    <li><a href="./../legal/terms/">服务条款</a></li>
+    <li><a href="./../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../legal/terms/">服务条款</a> · <a href="./../legal/privacy/">隐私说明</a> · <a href="./../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../assets/js/main.js" defer></script>
+</body>
+</html>

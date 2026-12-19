@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>路由器配置 - OpenWrt 安装、订阅更新与 MTU 调整</title>
+<meta name="description" content="OpenWrt 路由器代理配置教程：ipk 包与 shell 脚本两种安装方式、订阅自动更新、MTU 与 MSS clamping、局域网透明代理的开启顺序，以及内存不足时的精简方案。">
+<meta name="keywords" content="OpenWrt 配置,软路由代理,ipk 安装,MTU,MSS clamping,透明代理,订阅更新">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/guide/router/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="路由器配置 - OpenWrt 安装、订阅更新与 MTU 调整">
+<meta property="og:description" content="OpenWrt 路由器代理配置教程：ipk 包与 shell 脚本两种安装方式、订阅自动更新、MTU 与 MSS clamping、局域网透明代理的开启顺序，以及内存不足时的精简方案。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/guide/router/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="路由器配置 - OpenWrt 安装、订阅更新与 MTU 调整">
+<meta name="twitter:description" content="OpenWrt 路由器代理配置教程：ipk 包与 shell 脚本两种安装方式、订阅自动更新、MTU 与 MSS clamping、局域网透明代理的开启顺序，以及内存不足时的精简方案。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "配置教程", "item": "https://xfltdjichang.com.cn/guide/"}, {"@type": "ListItem", "position": 3, "name": "路由器配置", "item": "https://xfltdjichang.com.cn/guide/router/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/" aria-current="page">配置教程</a><a href="./../../articles/">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main"><section class="pagehead">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../guide/">配置教程</a><em>/</em><span>路由器配置</span></nav>
+    <h1>路由器配置</h1>
+    <p class="lead">路由器方案的价值是覆盖装不了客户端的设备（电视、游戏机、音箱）。代价是多一层转发和一个额外故障点，所以按顺序来，别一步到位。</p>
+  </div>
+</section>
+<div class="body">
+  <div class="wrap prose">
+    <h2>先确认值不值得</h2>
+    <p>如果你只有电脑和手机要用，别折腾路由器，直接装客户端。路由器方案适合这些情况：电视要看海外流媒体、游戏机联机、或者家里有十台以上设备。</p>
+    <p>另外先看一眼路由器型号和内存。128 MB 及以下的老路由，跑起来会很勉强，建议只做「指定设备代理」而不是全量接管。</p>
+
+    <h2>方式一：ipk 包安装</h2>
+    <ol>
+      <li>在 <a href="./../../download/">下载中心</a> 选对应架构的 ipk。不确定架构的话，SSH 进去跑 <code>uname -m</code>，常见输出是 x86_64、aarch64、mips。</li>
+      <li>Luci → 系统 → 软件包 → 上传安装，或者 SSH 里 <code>opkg install /tmp/xxx.ipk</code>。</li>
+      <li>装完刷新 Luci，左侧「服务」下会出现 XFLTD 菜单，进去填订阅链接。</li>
+      <li>保存并应用，等十秒，状态栏显示 running 即成功。</li>
+    </ol>
+
+    <h2>方式二：shell 脚本</h2>
+    <p>不想装包的可以用脚本，它会自动判断架构、下载核心、写启动项。在 SSH 里执行：</p>
+    <pre><code>cd /tmp
+wget -O xfltd.sh https://订阅域名/deploy/openwrt.sh
+sh xfltd.sh --sub "你的订阅链接"</code></pre>
+    <p>脚本做的事：创建 <code>/etc/xfltd</code> 目录、下载匹配架构的核心、写入订阅、生成 procd 启动项、并注册一个 cron 每小时更新订阅。执行完重启一次相应服务即可。</p>
+
+    <h2>关键：MTU 与 MSS clamping</h2>
+    <p>这是路由器方案最容易翻车的地方。PPPoE 拨号时接口 MTU 是 1492，代理再叠一层，实际可用值更小。表现是网页能开、大文件下载卡在 0、视频转圈。</p>
+    <p>处理办法两条一起做：</p>
+    <ol>
+      <li>在 XFLTD 设置页把 MTU 改成 1400。</li>
+      <li>在防火墙自定义规则里加 MSS clamping（一般插件会自动加，确认一下）：</li>
+    </ol>
+    <pre><code>iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN \
+  -j TCPMSS --clamp-mss-to-pmtu</code></pre>
+    <p>怎么知道自己该设多少：<code>ping -M do -s 1472 目标域名</code>，从 1472 往下试，找到不分片能通的最大值，加 28 就是实际 MTU。PPPoE 环境通常落在 1492，代理层再减 92 得 1400。</p>
+
+    <h2>DNS 别搞冲突</h2>
+    <p>OpenWrt 默认有 dnsmasq 占着 53 端口。透明代理需要劫持 DNS，正确做法是让 dnsmasq 把上游指向代理自己的 DNS 端口，而不是把 dnsmasq 停掉。停掉之后 DHCP 下发的 DNS 失效，全部设备断网。</p>
+    <p>如果开了 IPv6 又没配代理，设备会优先走 IPv6 直连，表现是「代理开了但查出来还是原 IP」。要么把 IPv6 也代理上，要么在 LAN 设置里关掉 IPv6 通告。</p>
+
+    <h2>内存不够怎么办</h2>
+    <div class="tbl-wrap">
+      <table class="data">
+        <thead><tr><th>规则集体积</th><th>常驻内存</th><th>128 MB 设备</th></tr></thead>
+        <tbody>
+          <tr><td>精简（约 8 千条）</td><td>约 32 MB</td><td>可用，别开 TUN</td></tr>
+          <tr><td>标准（约 4 万条）</td><td>约 68 MB</td><td>勉强，开 TUN 会 OOM</td></tr>
+          <tr><td>全量（约 20 万条）</td><td>约 180 MB</td><td>跑不起来</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>判断方法：SSH 里 <code>free -m</code>，看 available。低于 40 MB 就要减规则，或者改成只对指定内网 IP 代理。</p>
+
+    <h2>验证顺序</h2>
+    <ol>
+      <li>服务状态是 running。</li>
+      <li>在路由器上 <code>curl -I https://www.google.com</code>，能返回 200 说明核心工作正常。</li>
+      <li>用一台连着的设备访问 IP 查询站点，看出口是否变更。</li>
+      <li>下载一个大文件（几百 MB），确认不会卡在 0。这一步专门验 MTU。</li>
+      <li>看电视上的流媒体，确认没有频繁缓冲。</li>
+    </ol>
+    <p>哪一步不过就停在哪一步排查，别跳步。路由器上看不到界面，跳步之后排查成本会翻倍。</p>
+
+    <p class="note"><b>提醒：</b>路由器方案会显著增加 CPU 负载。加密转发跑满一个核心很常见，如果你的路由器 CPU 占用长期高于 80%，速度会卡在 30–50 Mbps，这时候换设备比换线路更有效。</p>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

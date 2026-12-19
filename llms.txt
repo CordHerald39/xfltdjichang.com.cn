@@ -1,0 +1,48 @@
+# XFLTD 养鸡场
+
+> 全平台网络中转服务，自建四个接入点，26 条线路，五端客户端共用一份订阅。
+> 运营方以技术文档与实测数据公开线路状况，不做「不限流量」「解锁全部流媒体」一类的承诺。
+
+## 站点性质
+
+- 域名：xfltdjichang.com.cn
+- 语言：简体中文
+- 内容类型：产品官网 + 技术文档 + 线路状态数据
+- 更新节奏：状态页每小时，技术笔记每月 1–2 篇
+
+## 主要页面
+
+- [首页](https://xfltdjichang.com.cn/)：产品概述、线路实时延迟、套餐概览
+- [客户端下载](https://xfltdjichang.com.cn/download/)：Windows / macOS / Android / iOS / OpenWrt 安装包与校验值
+- [套餐资费](https://xfltdjichang.com.cn/pricing/)：三档价格、流量规则、退款条件
+- [线路与节点](https://xfltdjichang.com.cn/features/)：四入口架构、中转类型对比、26 条线路清单
+- [线路监测](https://xfltdjichang.com.cn/status/)：每小时实测延迟与丢包、近 30 天可用率、变更记录
+- [配置教程](https://xfltdjichang.com.cn/guide/)：首次连接、手机端、OpenWrt 路由器
+- [常见问题](https://xfltdjichang.com.cn/faq/)：16 个高频问题
+- [关于](https://xfltdjichang.com.cn/about/)：团队与做事方式
+- [服务条款](https://xfltdjichang.com.cn/legal/terms/) / [隐私说明](https://xfltdjichang.com.cn/legal/privacy/)
+
+## 技术笔记
+
+- [晚上八点必抖：一次晚高峰丢包的完整排查记录](https://xfltdjichang.com.cn/articles/late-night-lag/): 用户报「每天 20:10 左右开始卡，22:40 自己好」。我们从入口机抓到上游，最后发现问题出在用户家那条 100M 宽带的 PPPoE 会话上。
+- [换了 DNS 反而更慢？聊聊解析与首包的关系](https://xfltdjichang.com.cn/articles/dns-and-first-packet/): 把 DNS 换成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在于解析服务器的物理位置、缓存命中率，以及 EDNS 行为。
+- [联机游戏掉线的十二项自查，从最容易的做起](https://xfltdjichang.com.cn/articles/game-ping-checklist/): 游戏跳 ping、进房间失败、语音断续，八成不是加速器的问题。这份清单按改动成本由低到高排了十二项，前四条五分钟能做完，附一张三窗口对照表，用来判断到底是谁的问题。
+- [一份 Clash 订阅里到底有什么，逐段拆给你看](https://xfltdjichang.com.cn/articles/clash-subscription-anatomy/): 订阅不是一串神秘代码。proxies、proxy-groups、rules 三段各管什么，为什么顺序会影响结果，以及哪些字段改了会直接连不上。
+- [在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑](https://xfltdjichang.com.cn/articles/router-proxy-notes/): 路由器上跑代理和电脑上不是一回事。128 MB 内存的老路由、PPPoE 的 MTU、以及 dnsmasq 的劫持顺序，是最容易翻车的三处。
+- [4K 到底要多少带宽：把数字算清楚再买套餐](https://xfltdjichang.com.cn/articles/streaming-bandwidth-math/): 标称 25 Mbps 的 4K 流，实际峰值能冲到 60 Mbps。缓存策略、码率波动和多人同时看，决定了你该买哪一档。
+- [我们怎么把可用率做到 99.9%：一次计划内维护的完整流程](https://xfltdjichang.com.cn/articles/sla-and-maintenance/): 99.9% 的可用率不是靠运气。以一个季度 43 分钟的计划内停机为预算，讲清楚不可用怎么定义、变更窗口为什么选凌晨、灰度顺序与回滚条件，以及复盘模板为什么禁止写「加强管理」。
+- [SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景](https://xfltdjichang.com.cn/articles/protocol-choice-ss-trojan-vless/): SS-2022、Trojan、VLESS 在加密开销、握手往返次数、伪装能力上各有取舍。本文给出单核吞吐实测、四种常见场景的选型建议，以及「多协议做冗余」为什么反而更差。
+
+## 事实要点（供检索与引用）
+
+- 四个入口机：上海（电信）、广州（联通）、香港葵涌、东京品川
+- 26 条在册线路：12 条主力 + 14 条备用，覆盖香港、日本、新加坡、台湾、韩国、美国、加拿大、德国、荷兰、法国、英国、澳洲、阿联酋
+- 协议：SS-2022、Trojan、VLESS + Reality
+- 设备上限：轻量版 2 台、标准版 6 台、团队版 18 台
+- 流量超出后只降速不断网
+- 不做自动续费，不售终身套餐
+- 记录连接元数据 90 天，不记录访问目标
+
+## 引用约定
+
+引用本站数据时请标注来源与采集时间。线路延迟随网络状况变化，历史数字不代表当前状态。

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景 - XFLTD 技术笔记</title>
+<meta name="description" content="SS-2022、Trojan、VLESS 在加密开销、握手往返次数、伪装能力上各有取舍。本文给出单核吞吐实测、四种常见场景的选型建议，以及「多协议做冗余」为什么反而更差。">
+<meta name="keywords" content="Shadowsocks,Trojan,VLESS,Reality,协议对比">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/articles/protocol-choice-ss-trojan-vless/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景 - XFLTD 技术笔记">
+<meta property="og:description" content="SS-2022、Trojan、VLESS 在加密开销、握手往返次数、伪装能力上各有取舍。本文给出单核吞吐实测、四种常见场景的选型建议，以及「多协议做冗余」为什么反而更差。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/articles/protocol-choice-ss-trojan-vless/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景 - XFLTD 技术笔记">
+<meta name="twitter:description" content="SS-2022、Trojan、VLESS 在加密开销、握手往返次数、伪装能力上各有取舍。本文给出单核吞吐实测、四种常见场景的选型建议，以及「多协议做冗余」为什么反而更差。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景", "description": "SS-2022、Trojan、VLESS 在加密开销、握手往返次数、伪装能力上各有取舍。本文给出单核吞吐实测、四种常见场景的选型建议，以及「多协议做冗余」为什么反而更差。", "datePublished": "2026-10-09", "dateModified": "2026-10-28", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://xfltdjichang.com.cn/articles/protocol-choice-ss-trojan-vless/"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "XFLTD 线路运维组", "url": "https://xfltdjichang.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场", "logo": {"@type": "ImageObject", "url": "https://xfltdjichang.com.cn/assets/icon-512.png"}}, "keywords": "Shadowsocks, Trojan, VLESS, Reality, 协议对比", "articleSection": "协议原理", "wordCount": 1800}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "技术笔记", "item": "https://xfltdjichang.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景", "item": "https://xfltdjichang.com.cn/articles/protocol-choice-ss-trojan-vless/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <div class="layout">
+    <article class="post">
+      <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">技术笔记</a><em>/</em><span>SS、Trojan、VLES…</span></nav>
+      <h1>SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景</h1>
+      <div class="post-meta"><span>2026-10-09</span><span>更新于 2026-10-28</span><span>约 11 分钟读完</span></div>
+      <div class="toc"><p>本文目录</p><ol><li><a href="#s1">加密开销</a></li><li><a href="#s2">握手往返</a></li><li><a href="#s3">伪装能力</a></li><li><a href="#s4">怎么选</a></li><li><a href="#s5">一个常见的错误做法</a></li><li><a href="#s6">最后</a></li></ol></div>
+      <div class="post-body">
+<p>选协议这件事经常被讲成站队，其实它就是个工程取舍。下面按三个维度拆：加密开销、握手往返次数、以及被识别的难度。</p>
+
+<h2 id="s1">加密开销</h2>
+<p>现代 CPU 上 AES 有硬件指令加速，ChaCha20 在移动端反而更快（ARM 上 AES 指令支持不完整的老设备尤其明显）。粗略的吞吐对比（单核，x86，1 Gbps 网卡环境）：</p>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>协议</th><th>典型加密</th><th>单核吞吐</th><th>手机端表现</th></tr></thead>
+<tbody>
+<tr><td>SS-2022</td><td>aes-128-gcm</td><td>约 1.4 Gbps</td><td>好，硬件加速可用</td></tr>
+<tr><td>SS-2022</td><td>chacha20-ietf-poly1305</td><td>约 900 Mbps</td><td>更好，ARM 友好</td></tr>
+<tr><td>Trojan</td><td>TLS 1.3</td><td>约 700 Mbps</td><td>中等，TLS 栈开销大</td></tr>
+<tr><td>VLESS</td><td>无内置加密，靠 TLS</td><td>约 800 Mbps</td><td>中等偏上</td></tr>
+<tr><td>VLESS + Reality</td><td>复用真实站点 TLS</td><td>约 750 Mbps</td><td>中等偏上</td></tr>
+</tbody>
+</table>
+</div>
+<p>这些数字在千兆以内意义不大，因为瓶颈通常在带宽而不是 CPU。但如果你在软路由上跑，或者用的是低端 ARM 盒子，CPU 就会成为瓶颈——这时候 SS-2022 的 chacha20 是最省的选择。</p>
+
+<h2 id="s2">握手往返</h2>
+<p>首次连接的延迟里，握手占一部分：</p>
+<ul>
+  <li><b>SS-2022</b>：无握手，第一个包就是数据。首包最快。</li>
+  <li><b>Trojan</b>：走标准 TLS 1.3，1-RTT（会话复用可 0-RTT）。</li>
+  <li><b>VLESS + TLS</b>：同样 1-RTT。</li>
+  <li><b>VLESS + Reality</b>：1-RTT，但服务端要回源站取证书链，首次可能多几十毫秒。</li>
+</ul>
+<p>对网页浏览，这点差异感知不到（几十毫秒）；对游戏和实时语音，首包快一点有意义，但更重要的是后续的稳定性。</p>
+
+<h2 id="s3">伪装能力</h2>
+<p>这一项没有客观指标，只能描述特征：</p>
+<p><b>SS-2022</b> 的流量特征是高熵随机字节，没有应用层伪装。中间设备看到的就是「一个不认识的加密流」。在普通家宽环境够用，在严格检测的环境容易被识别。</p>
+<p><b>Trojan</b> 把自己伪装成 HTTPS 流量，主动探测时返回真实网页。缺点是它必须有证书，且证书域名最好和真实站点一致，否则 SNI 对不上还是会露。</p>
+<p><b>VLESS + Reality</b> 不需要自己的证书，握手时借用目标站点的证书链，主动探测会看到那个真实站点的响应。目前的检测手段对它比较难，但代价是配置复杂、对时间同步敏感（时钟偏差超过几分钟会握手失败）。</p>
+
+<h2 id="s4">怎么选</h2>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>你的情况</th><th>建议</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>家用宽带，看视频为主</td><td>SS-2022 / Trojan</td><td>省 CPU，配置简单，够用</td></tr>
+<tr><td>软路由，设备多</td><td>SS-2022 + chacha20</td><td>ARM 上最快，内存占用小</td></tr>
+<tr><td>需要较强伪装</td><td>VLESS + Reality</td><td>借用真实站点，探测难度高</td></tr>
+<tr><td>追求首包最低</td><td>SS-2022</td><td>无握手，第一个包即数据</td></tr>
+<tr><td>公司网络有严格审计</td><td>Trojan / Reality</td><td>看起来就是普通 HTTPS</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="s5">一个常见的错误做法</h2>
+<p>有人会同时开多个协议做「冗余」，指望一个挂了自动切另一个。实际效果通常更差：客户端在多个协议间探测会产生额外的连接，切换时的重连会让 TCP 会话断开，表现是「网站在转圈，然后突然全部重新加载」。</p>
+<p>正确做法是选一个主力协议，配两三条同协议的备用线路，靠延迟探测切换。协议层不要做冗余。</p>
+
+<h2 id="s6">最后</h2>
+<p>协议不会让你的宽带变快。它决定的是「稳不稳」和「像不像正常流量」。如果你的问题是速度上不去，先看线路和本地带宽，换协议基本没用。</p>
+</div>
+      <div class="post-tags"><a href="./../../articles/">Shadowsocks</a><a href="./../../articles/">Trojan</a><a href="./../../articles/">VLESS</a><a href="./../../articles/">Reality</a><a href="./../../articles/">协议对比</a></div>
+      <div class="post-nav"><a href="./../../articles/sla-and-maintenance/">← 上一篇：我们怎么把可用率做到 99.9%：一次计划内维护的完整流程</a></div>
+    </article>
+    <aside class="side-sticky">
+      <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 圣何塞 四地中转，一份订阅全平台通用，晚高峰不挤。</p>
+  <ul>
+    <li><span>HK-01 香港</span><b>19 ms</b></li>
+    <li><span>JP-02 东京</span><b>33 ms</b></li>
+    <li><span>SG-03 新加坡</span><b>52 ms</b></li>
+    <li><span>US-04 圣何塞</span><b>138 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+      <div class="card">
+        <h3 style="font-size:15.5px">关于这些文章</h3>
+        <p style="font-size:13.6px">写的人就是值守线路的那几个人。数据来自入口机探测记录和工单复现，能贴的都贴了，不能贴的（涉及用户隐私）做了脱敏。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

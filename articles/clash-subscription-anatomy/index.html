@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一份 Clash 订阅里到底有什么，逐段拆给你看 - XFLTD 技术笔记</title>
+<meta name="description" content="订阅不是一串神秘代码。proxies、proxy-groups、rules 三段各管什么，为什么顺序会影响结果，以及哪些字段改了会直接连不上。">
+<meta name="keywords" content="Clash 订阅,yaml 配置,proxy-groups,规则分流,订阅转换">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/articles/clash-subscription-anatomy/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="一份 Clash 订阅里到底有什么，逐段拆给你看 - XFLTD 技术笔记">
+<meta property="og:description" content="订阅不是一串神秘代码。proxies、proxy-groups、rules 三段各管什么，为什么顺序会影响结果，以及哪些字段改了会直接连不上。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/articles/clash-subscription-anatomy/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="一份 Clash 订阅里到底有什么，逐段拆给你看 - XFLTD 技术笔记">
+<meta name="twitter:description" content="订阅不是一串神秘代码。proxies、proxy-groups、rules 三段各管什么，为什么顺序会影响结果，以及哪些字段改了会直接连不上。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "一份 Clash 订阅里到底有什么，逐段拆给你看", "description": "订阅不是一串神秘代码。proxies、proxy-groups、rules 三段各管什么，为什么顺序会影响结果，以及哪些字段改了会直接连不上。", "datePublished": "2026-11-07", "dateModified": "2026-11-22", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://xfltdjichang.com.cn/articles/clash-subscription-anatomy/"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "XFLTD 线路运维组", "url": "https://xfltdjichang.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场", "logo": {"@type": "ImageObject", "url": "https://xfltdjichang.com.cn/assets/icon-512.png"}}, "keywords": "Clash 订阅, yaml 配置, proxy-groups, 规则分流, 订阅转换", "articleSection": "配置实践", "wordCount": 1800}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "技术笔记", "item": "https://xfltdjichang.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "一份 Clash 订阅里到底有什么，逐段拆给你看", "item": "https://xfltdjichang.com.cn/articles/clash-subscription-anatomy/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <div class="layout">
+    <article class="post">
+      <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">技术笔记</a><em>/</em><span>一份 Clash 订阅里到底…</span></nav>
+      <h1>一份 Clash 订阅里到底有什么，逐段拆给你看</h1>
+      <div class="post-meta"><span>2026-11-07</span><span>更新于 2026-11-22</span><span>约 11 分钟读完</span></div>
+      <div class="toc"><p>本文目录</p><ol><li><a href="#s1">三段结构</a></li><li><a href="#s2">proxies：节点定义</a></li><li><a href="#s3">proxy-groups：分组逻辑</a></li><li><a href="#s4">rules：顺序即优先级</a></li><li><a href="#s5">订阅转换的风险</a></li><li><a href="#s6">出问题时的最小排查</a></li></ol></div>
+      <div class="post-body">
+<p>很多人拿到订阅链接就直接导入，从没看过里面。出问题时只能反复「更新订阅」，其实看一眼 yaml 就能定位大半问题。这篇把结构拆开讲，不讲怎么搭服务端，只讲你手上这份文件。</p>
+
+<h2 id="s1">三段结构</h2>
+<p>一份能用的 Clash 配置至少包含三段：</p>
+<pre><code>proxies:        # 有哪些节点，每个节点的协议、地址、密钥
+proxy-groups:   # 节点怎么分组，以及组内怎么选
+rules:          # 什么样的流量走哪个组
+# 通常还有 dns / profile / 一些全局开关</code></pre>
+<p>三段是引用关系：rules 引用 group 名，group 引用 proxy 名。任何一段里的名字写错，客户端要么报错，要么默默走 DIRECT（直连），表现就是「导入成功但没效果」。</p>
+
+<h2 id="s2">proxies：节点定义</h2>
+<p>每个节点至少要有 name、type、server、port，加密方式与密码按协议不同。几个容易踩的点：</p>
+<ul>
+  <li><b>name 不能重复。</b>重名时后面的会覆盖前面的，你会发现自己少了好几个节点。</li>
+  <li><b>server 尽量写域名。</b>写死 IP 的节点，服务端换 IP 后订阅必须重新生成，写域名可以做 DNS 层切换。</li>
+  <li><b>sni 与 servername 别混。</b>Trojan 用 sni，VLESS 用 servername，写错会握手失败但报错信息很含糊。</li>
+  <li><b>udp: true 要显式开。</b>不开的话游戏和语音全部走不了，这是「能上网但打不了游戏」的头号原因。</li>
+</ul>
+
+<h2 id="s3">proxy-groups：分组逻辑</h2>
+<p>常见的组有三类：</p>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>type</th><th>行为</th><th>适合放什么</th></tr></thead>
+<tbody>
+<tr><td>select</td><td>手动选，不自动切</td><td>需要固定出口的场景，比如登录同一账号</td></tr>
+<tr><td>url-test</td><td>按间隔测速，自动选最快的</td><td>日常浏览，节点多的时候省心</td></tr>
+<tr><td>fallback</td><td>按顺序用，前面的挂了才切</td><td>稳定性优先，不想被频繁切换打扰</td></tr>
+</tbody>
+</table>
+</div>
+<p>我们的订阅默认给两个组：一个 url-test 的「自动选择」，一个 select 的「手动选择」。前者每 300 秒测一次，后者由你指定。日常用自动，遇到需要固定 IP 的事（比如某些后台只允许一个 IP 登录）就切手动。</p>
+
+<div class="note"><b>url-test 的 interval 不要调太小。</b>设成 30 秒意味着一分钟测两次速，节点多的时候会产生大量探测流量，既费流量又可能被服务端判定为异常。300 秒是常见值，最多再降到 180 秒。</div>
+
+<h2 id="s4">rules：顺序即优先级</h2>
+<p>规则是从上往下匹配，命中第一条就停。所以顺序错了，后面的规则等于不存在。典型错误是把 <code>GEOIP,CN,DIRECT</code> 放在最前面，结果所有国内域名都直连了，但你期望走代理的那些国内 CDN 也就直连了——如果这正是你想要的，那没问题；如果不是，就得把域名规则放前面。</p>
+<p>一个可用的顺序骨架：</p>
+<pre><code>rules:
+  - DOMAIN-SUFFIX,需要走代理的具体域名,PROXY   # 最具体的先写
+  - DOMAIN-KEYWORD,关键字,PROXY
+  - GEOIP,CN,DIRECT                            # 国内 IP 直连
+  - MATCH,PROXY                                # 兜底</code></pre>
+<p>注意最后一定有 MATCH，否则未命中的流量行为取决于客户端实现，不同客户端不一样，很容易出现「同一个订阅在手机上正常、在电脑上不通」。</p>
+
+<h2 id="s5">订阅转换的风险</h2>
+<p>不少人在线用「订阅转换」把链接转成别的格式。这件事有两个隐患：一是你的订阅链接被第三方服务端看到了，等于把账号交给对方；二是转换服务可能给你塞进它自己的规则甚至节点。如果一定要转，用本地跑的开源工具，别用网页版。</p>
+
+<h2 id="s6">出问题时的最小排查</h2>
+<ol>
+  <li>把订阅导入后，先看节点列表数量对不对。少了很多，多半是 name 重复或协议不被支持。</li>
+  <li>单个节点测延迟。全部超时，检查 server 与 port；部分超时，是节点本身的问题。</li>
+  <li>能测通但上不了网，看 rules 最后有没有 MATCH，以及 DNS 段是否把解析也导到了代理。</li>
+  <li>能上网但游戏不行，检查 <code>udp: true</code> 和客户端 TUN 是否开启。</li>
+</ol>
+<p>这四步能覆盖我们收到的九成配置类工单。剩下的通常是真的线路故障，那就看 <a href="./../../status/">线路监测页</a>。</p>
+</div>
+      <div class="post-tags"><a href="./../../articles/">Clash 订阅</a><a href="./../../articles/">yaml 配置</a><a href="./../../articles/">proxy-groups</a><a href="./../../articles/">规则分流</a><a href="./../../articles/">订阅转换</a></div>
+      <div class="post-nav"><a href="./../../articles/game-ping-checklist/">← 上一篇：联机游戏掉线的十二项自查，从最容易的做起</a><a href="./../../articles/router-proxy-notes/">下一篇：在 OpenWrt 上跑代理：内存、MTU 与 DNS 的三个坑 →</a></div>
+    </article>
+    <aside class="side-sticky">
+      <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 圣何塞 四地中转，一份订阅全平台通用，晚高峰不挤。</p>
+  <ul>
+    <li><span>HK-01 香港</span><b>19 ms</b></li>
+    <li><span>JP-02 东京</span><b>33 ms</b></li>
+    <li><span>SG-03 新加坡</span><b>52 ms</b></li>
+    <li><span>US-04 圣何塞</span><b>138 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+      <div class="card">
+        <h3 style="font-size:15.5px">关于这些文章</h3>
+        <p style="font-size:13.6px">写的人就是值守线路的那几个人。数据来自入口机探测记录和工单复现，能贴的都贴了，不能贴的（涉及用户隐私）做了脱敏。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

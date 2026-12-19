@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>换了 DNS 反而更慢？聊聊解析与首包的关系 - XFLTD 技术笔记</title>
+<meta name="description" content="把 DNS 换成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在于解析服务器的物理位置、缓存命中率，以及 EDNS 行为。">
+<meta name="keywords" content="DNS,EDNS,首包时间,解析,代理分流">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/articles/dns-and-first-packet/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="换了 DNS 反而更慢？聊聊解析与首包的关系 - XFLTD 技术笔记">
+<meta property="og:description" content="把 DNS 换成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在于解析服务器的物理位置、缓存命中率，以及 EDNS 行为。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/articles/dns-and-first-packet/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="换了 DNS 反而更慢？聊聊解析与首包的关系 - XFLTD 技术笔记">
+<meta name="twitter:description" content="把 DNS 换成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在于解析服务器的物理位置、缓存命中率，以及 EDNS 行为。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "换了 DNS 反而更慢？聊聊解析与首包的关系", "description": "把 DNS 换成 1.1.1.1 之后网页打开变慢，是很常见的反向优化。原因在于解析服务器的物理位置、缓存命中率，以及 EDNS 行为。", "datePublished": "2026-11-21", "dateModified": "2026-11-29", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://xfltdjichang.com.cn/articles/dns-and-first-packet/"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "XFLTD 线路运维组", "url": "https://xfltdjichang.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场", "logo": {"@type": "ImageObject", "url": "https://xfltdjichang.com.cn/assets/icon-512.png"}}, "keywords": "DNS, EDNS, 首包时间, 解析, 代理分流", "articleSection": "协议原理", "wordCount": 1800}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "技术笔记", "item": "https://xfltdjichang.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "换了 DNS 反而更慢？聊聊解析与首包的关系", "item": "https://xfltdjichang.com.cn/articles/dns-and-first-packet/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <div class="layout">
+    <article class="post">
+      <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">技术笔记</a><em>/</em><span>换了 DNS 反而更慢？聊聊…</span></nav>
+      <h1>换了 DNS 反而更慢？聊聊解析与首包的关系</h1>
+      <div class="post-meta"><span>2026-11-21</span><span>更新于 2026-11-29</span><span>约 8 分钟读完</span></div>
+      <div class="toc"><p>本文目录</p><ol><li><a href="#s1">一次网页打开包含几次解析</a></li><li><a href="#s2">为什么「解析快」不等于「打开快」</a></li><li><a href="#s3">那到底该怎么配</a></li><li><a href="#s4">fake-ip 与 redir-host 的区别</a></li><li><a href="#s5">最后</a></li></ol></div>
+      <div class="post-body">
+<p>「我把 DNS 改成 1.1.1.1 了，怎么感觉更慢了？」这个问题每个月都会出现几次。答案通常不是「Cloudflare 慢」，而是解析这件事本身就分好几段，改一个环节不一定改善整体。</p>
+
+<h2 id="s1">一次网页打开包含几次解析</h2>
+<p>以访问一个普通新闻站为例，从输入网址到首屏出现，至少涉及：</p>
+<ul>
+  <li><b>主域名解析</b>：news.somewhere-daily.net → IP，一次递归查询。</li>
+  <li><b>CDN 调度</b>：返回的 IP 取决于你解析请求的来源地址，这一步决定了你被分到哪个边缘节点。</li>
+  <li><b>子资源域名解析</b>：图片、脚本、统计往往在另外几个域名上，各来一次。</li>
+  <li><b>TLS 握手</b>：TCP 三次握手之后才是证书交换，首包时间（TTFB）里这一段占大头。</li>
+</ul>
+<p>把递归服务器换成海外的 1.1.1.1，第一步确实可能更快（如果原来的运营商 DNS 很烂），但第二步会变差：CDN 看到的是 Cloudflare 的出口地址，可能把你调度到离你很远、但离 Cloudflare 很近的节点。</p>
+
+<h2 id="s2">为什么「解析快」不等于「打开快」</h2>
+<p>递归查询本身只要几十毫秒，在整页加载的两三秒里占比很小。而 CDN 调度选错节点，可能让你后面每一个字节都多绕 3000 公里。这就是典型的「局部最优、全局更差」。</p>
+<p>我们做过一组对照：同一台机器、同一条线路，访问同一个海外站点。</p>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>DNS 设置</th><th>解析耗时</th><th>命中的边缘节点</th><th>TTFB</th><th>首屏完成</th></tr></thead>
+<tbody>
+<tr><td>运营商默认 DNS</td><td>38 ms</td><td>本地同城节点</td><td>210 ms</td><td>1.4 s</td></tr>
+<tr><td>1.1.1.1（直连）</td><td>19 ms</td><td>海外节点，跨洋</td><td>690 ms</td><td>2.9 s</td></tr>
+<tr><td>1.1.1.1（走代理）</td><td>24 ms</td><td>代理出口附近的节点</td><td>380 ms</td><td>2.1 s</td></tr>
+<tr><td>自建 DoH（国内）</td><td>31 ms</td><td>本地同城节点</td><td>205 ms</td><td>1.4 s</td></tr>
+</tbody>
+</table>
+</div>
+<p>可以看到，解析最快的方案反而首屏最慢。原因全在第三列。</p>
+
+<h2 id="s3">那到底该怎么配</h2>
+<p>我们的建议是分场景，而不是一刀切：</p>
+<ul>
+  <li><b>国内站点</b>：用运营商 DNS，或者任何一个国内公共 DNS。它们和国内 CDN 的调度数据是对齐的。</li>
+  <li><b>海外站点，走代理访问</b>：让解析也走代理（客户端里的「DNS 跟随代理」或 fake-ip 模式），这样 CDN 看到的是你的代理出口，调度结果和你的实际路径一致。</li>
+  <li><b>海外站点，需要真实本地 IP 的场景</b>（部分流媒体、区域限定的服务）：用该地区的 DNS，别用公共 DNS。</li>
+  <li><b>不要</b>把所有流量都塞给一个海外公共 DNS。这是最常见的反向优化。</li>
+</ul>
+
+<h2 id="s4">fake-ip 与 redir-host 的区别</h2>
+<p>这两个词经常被混着说，其实解决的是不同问题。redir-host 是「先解析出真 IP，再按 IP 匹配规则」，好处是规则可以基于 IP 段，坏处是解析发生在本地，海外域名可能拿到被污染的答案。fake-ip 是「先返回一个假 IP，等连接建立时再按域名去远端解析」，好处是解析发生在远端、天然免疫污染，坏处是某些依赖真实 IP 的软件会不适应。</p>
+<p>我们的订阅默认给 fake-ip，并在规则里把需要真实 IP 的域名（主要是部分游戏平台和银行类站点）单独放进 redir-host 白名单。如果你用的是自建配置，记得这两个模式不能全局混用，只能按域名分流。</p>
+
+<div class="note"><b>一个可以立刻做的检查：</b>打开开发者工具的 Network 面板，看主文档的 TTFB。如果 TTFB 很小但首屏很慢，问题在子资源；如果 TTFB 就很大，问题在解析或调度。这个区分能省掉一半的瞎猜。</div>
+
+<h2 id="s5">最后</h2>
+<p>DNS 不是「越公共越好」，也不是「越隐私越好」。它是一个调度信标：你告诉 CDN 你在哪，它把你分到哪。改它之前先想清楚你希望被分到哪，再决定用哪个。</p>
+</div>
+      <div class="post-tags"><a href="./../../articles/">DNS</a><a href="./../../articles/">EDNS</a><a href="./../../articles/">首包时间</a><a href="./../../articles/">解析</a><a href="./../../articles/">代理分流</a></div>
+      <div class="post-nav"><a href="./../../articles/late-night-lag/">← 上一篇：晚上八点必抖：一次晚高峰丢包的完整排查记录</a><a href="./../../articles/game-ping-checklist/">下一篇：联机游戏掉线的十二项自查，从最容易的做起 →</a></div>
+    </article>
+    <aside class="side-sticky">
+      <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 圣何塞 四地中转，一份订阅全平台通用，晚高峰不挤。</p>
+  <ul>
+    <li><span>HK-01 香港</span><b>19 ms</b></li>
+    <li><span>JP-02 东京</span><b>33 ms</b></li>
+    <li><span>SG-03 新加坡</span><b>52 ms</b></li>
+    <li><span>US-04 圣何塞</span><b>138 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+      <div class="card">
+        <h3 style="font-size:15.5px">关于这些文章</h3>
+        <p style="font-size:13.6px">写的人就是值守线路的那几个人。数据来自入口机探测记录和工单复现，能贴的都贴了，不能贴的（涉及用户隐私）做了脱敏。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>

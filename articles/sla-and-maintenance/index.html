@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我们怎么把可用率做到 99.9%：一次计划内维护的完整流程 - XFLTD 技术笔记</title>
+<meta name="description" content="99.9% 的可用率不是靠运气。以一个季度 43 分钟的计划内停机为预算，讲清楚不可用怎么定义、变更窗口为什么选凌晨、灰度顺序与回滚条件，以及复盘模板为什么禁止写「加强管理」。">
+<meta name="keywords" content="可用率,SLA,灰度发布,回滚,运维流程">
+<meta name="author" content="XFLTD 线路运维组">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="revisit-after" content="2 days">
+<meta name="applicable-device" content="pc,mobile">
+<meta name="theme-color" content="#141033">
+<link rel="canonical" href="https://xfltdjichang.com.cn/articles/sla-and-maintenance/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="XFLTD 养鸡场">
+<meta property="og:title" content="我们怎么把可用率做到 99.9%：一次计划内维护的完整流程 - XFLTD 技术笔记">
+<meta property="og:description" content="99.9% 的可用率不是靠运气。以一个季度 43 分钟的计划内停机为预算，讲清楚不可用怎么定义、变更窗口为什么选凌晨、灰度顺序与回滚条件，以及复盘模板为什么禁止写「加强管理」。">
+<meta property="og:url" content="https://xfltdjichang.com.cn/articles/sla-and-maintenance/">
+<meta property="og:image" content="https://xfltdjichang.com.cn/assets/og-cover.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="我们怎么把可用率做到 99.9%：一次计划内维护的完整流程 - XFLTD 技术笔记">
+<meta name="twitter:description" content="99.9% 的可用率不是靠运气。以一个季度 43 分钟的计划内停机为预算，讲清楚不可用怎么定义、变更窗口为什么选凌晨、灰度顺序与回滚条件，以及复盘模板为什么禁止写「加强管理」。">
+<link rel="icon" href="./../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./../../assets/icon-192.png">
+<link rel="manifest" href="./../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="./../../sitemap.xml">
+<link rel="preload" as="style" href="./../../assets/css/style.css">
+<link rel="stylesheet" href="./../../assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "我们怎么把可用率做到 99.9%：一次计划内维护的完整流程", "description": "99.9% 的可用率不是靠运气。以一个季度 43 分钟的计划内停机为预算，讲清楚不可用怎么定义、变更窗口为什么选凌晨、灰度顺序与回滚条件，以及复盘模板为什么禁止写「加强管理」。", "datePublished": "2026-10-16", "dateModified": "2026-11-08", "inLanguage": "zh-CN", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://xfltdjichang.com.cn/articles/sla-and-maintenance/"}, "image": "https://xfltdjichang.com.cn/assets/og-cover.png", "author": {"@type": "Organization", "name": "XFLTD 线路运维组", "url": "https://xfltdjichang.com.cn/about/"}, "publisher": {"@type": "Organization", "name": "XFLTD 养鸡场", "logo": {"@type": "ImageObject", "url": "https://xfltdjichang.com.cn/assets/icon-512.png"}}, "keywords": "可用率, SLA, 灰度发布, 回滚, 运维流程", "articleSection": "运维", "wordCount": 1800}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xfltdjichang.com.cn/"}, {"@type": "ListItem", "position": 2, "name": "技术笔记", "item": "https://xfltdjichang.com.cn/articles/"}, {"@type": "ListItem", "position": 3, "name": "我们怎么把可用率做到 99.9%：一次计划内维护的完整流程", "item": "https://xfltdjichang.com.cn/articles/sla-and-maintenance/"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="topbar" role="complementary" aria-label="站点公告">
+  <span class="ad-label">广告</span>
+  <p>新用户注册赠送 <b>5 天全节点体验 + 3GB 流量</b>，Windows / 安卓 / iOS / Mac / 软路由共用一份订阅</p>
+  <a class="topbar-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="topbar-x" type="button" aria-label="关闭公告">×</button>
+</div><header class="head">
+<nav class="wrap navbar" aria-label="主导航">
+  <a class="logo" href="./../../">
+    <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f24a"/><stop offset="1" stop-color="#4fd2c2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="#141033"/><path d="M8 26h24" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26V15l7 6 7-6v11" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="27.5" cy="12" r="2.2" fill="#b8f24a"/></svg>
+    <span class="logo-t">XFLTD<i>养鸡场 · 全平台中转</i></span>
+  </a>
+  <div class="navlinks" id="navLinks"><a href="./../../">首页</a><a href="./../../download/">客户端下载</a><a href="./../../pricing/">套餐资费</a><a href="./../../features/">线路与节点</a><a href="./../../guide/">配置教程</a><a href="./../../articles/" aria-current="page">技术笔记</a><a href="./../../status/">线路监测</a><a href="./../../faq/">常见问题</a><a href="./../../about/">关于</a></div>
+  <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+  <button class="navburger" type="button" aria-label="展开导航" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+</nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <div class="layout">
+    <article class="post">
+      <nav class="crumb" aria-label="面包屑"><a href="./../../">首页</a><em>/</em><a href="./../../articles/">技术笔记</a><em>/</em><span>我们怎么把可用率做到 99.…</span></nav>
+      <h1>我们怎么把可用率做到 99.9%：一次计划内维护的完整流程</h1>
+      <div class="post-meta"><span>2026-10-16</span><span>更新于 2026-11-08</span><span>约 10 分钟读完</span></div>
+      <div class="toc"><p>本文目录</p><ol><li><a href="#s1">先定义「不可用」</a></li><li><a href="#s2">变更窗口</a></li><li><a href="#s3">灰度顺序</a></li><li><a href="#s4">回滚不是「再改回去」</a></li><li><a href="#s5">事后复盘怎么写</a></li><li><a href="#s6">最近一个季度的账</a></li><li><a href="#s7">用户能看到的</a></li></ol></div>
+      <div class="post-body">
+<p>「99.9% 可用率」听起来像个营销数字，其实是一个可以被拆解的工程约束：一个月 43 分钟，一个季度 129 分钟。这个预算要覆盖所有计划内维护和计划外故障，所以每一次变更都得算账。</p>
+
+<h2 id="s1">先定义「不可用」</h2>
+<p>不同的人对这个词理解不同，所以要先写成可测量的：</p>
+<ul>
+  <li><b>按线路计。</b>某条线路 3 分钟内 TCP 握手成功率低于 90%，记为不可用。</li>
+  <li><b>按入口计。</b>某个入口机 5 分钟内 ICMP 丢包超过 20%，记为不可用。</li>
+  <li><b>单用户不计入。</b>个别用户本地网络问题不算我们的不可用，但会单独统计并跟进。</li>
+</ul>
+<p>这三条写在服务条款里，用户能看到，我们也不能事后改口径。去年的口径是「整体成功率」，太宽松，等于什么都没约束，今年换掉了。</p>
+
+<h2 id="s2">变更窗口</h2>
+<p>所有可能影响在线的变更，只在周二和周四的 04:00–06:00 做。理由：</p>
+<ul>
+  <li>凌晨四点是我们流量曲线的最低点，约占峰值的 12%。</li>
+  <li>周一周五不做，出问题没人配合。</li>
+  <li>周末不做，用户在家用得多。</li>
+</ul>
+<p>紧急安全补丁除外，但也要先通知，不能悄悄重启。</p>
+
+<h2 id="s3">灰度顺序</h2>
+<p>任何配置变更按这个顺序推：</p>
+<ol>
+  <li><b>备用线路</b>（14 条，容量小，影响面小）。观察 10 分钟。</li>
+  <li><b>非主力地区的单条主力</b>（比如韩国、台湾）。观察 10 分钟。</li>
+  <li><b>四条入口中的一条</b>，只切 10% 用户。观察 15 分钟。</li>
+  <li><b>其余入口逐台</b>，每台之间间隔 10 分钟。</li>
+</ol>
+<p>每一步都有明确的回滚条件，写死在变更单上，不是现场判断：</p>
+<div class="tbl-wrap">
+<table class="data">
+<thead><tr><th>指标</th><th>阈值</th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>握手成功率</td><td>&lt; 97% 持续 2 分钟</td><td>立即回滚</td></tr>
+<tr><td>中位延迟</td><td>比变更前上升 &gt; 50%</td><td>立即回滚</td></tr>
+<tr><td>入口 CPU</td><td>&gt; 85% 持续 5 分钟</td><td>暂停推进，排查</td></tr>
+<tr><td>工单量</td><td>15 分钟内 &gt; 5 张同类</td><td>暂停推进，人工确认</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="s4">回滚不是「再改回去」</h2>
+<p>这点吃过亏。早期回滚就是把手改的配置改回来，结果因为改动不止一处，改回去的顺序不对，造成了比原问题更长的故障。现在所有变更都用版本化的配置文件：</p>
+<ul>
+  <li>变更前把当前配置 commit 到一个 git 仓库，打 tag。</li>
+  <li>变更本身也是一次 commit。</li>
+  <li>回滚就是 <code>git checkout 上一个 tag</code> 然后 reload，一条命令，不靠人记。</li>
+</ul>
+<p>回滚演练每季度做一次，随机抽一条线路，模拟故障，计时。目标是从告警到恢复 5 分钟内。</p>
+
+<h2 id="s5">事后复盘怎么写</h2>
+<p>复盘模板只有四段，不许写「加强管理」「提高意识」这类空话：</p>
+<ol>
+  <li><b>时间线。</b>精确到分钟，谁在什么时候做了什么，看到什么。</li>
+  <li><b>直接原因。</b>一句能验证的话。比如「新规则集里有一条 DOMAIN-KEYWORD 匹配到了 udp 端口探测包，导致探测被误判为超时」。</li>
+  <li><b>为什么没提前发现。</b>这一项最重要。上面那次的答案是「灰度阶段只测了 TCP，没测 UDP」。</li>
+  <li><b>可执行的改动。</b>必须是一个具体的、能验收的动作，比如「灰度检查清单增加 UDP 探测项，本周五前完成」。</li>
+</ol>
+
+<h2 id="s6">最近一个季度的账</h2>
+<p>7 月到 9 月，计划内维护 4 次，累计 31 分钟；计划外故障 2 次，累计 18 分钟。总计 49 分钟，对应可用率 99.96%。故障分别是：一次上游机房交换机重启（12 分钟），一次我们自己的规则集错误（6 分钟）。</p>
+<p>预算还有余量，但我们不打算把它用完。能用灰度避免的，就不该用停机预算去换。</p>
+
+<h2 id="s7">用户能看到的</h2>
+<p>每次变更后 24 小时内，<a href="./../../status/">线路监测页</a> 会多一条记录：变更内容、影响线路、实际影响时长。故障也一样，包括我们自己的错误，不删记录。这不是为了好看，是因为如果不写下来，下一次还会犯同样的错。</p>
+</div>
+      <div class="post-tags"><a href="./../../articles/">可用率</a><a href="./../../articles/">SLA</a><a href="./../../articles/">灰度发布</a><a href="./../../articles/">回滚</a><a href="./../../articles/">运维流程</a></div>
+      <div class="post-nav"><a href="./../../articles/streaming-bandwidth-math/">← 上一篇：4K 到底要多少带宽：把数字算清楚再买套餐</a><a href="./../../articles/protocol-choice-ss-trojan-vless/">下一篇：SS、Trojan、VLESS 该选哪个：从握手成本说到实际场景 →</a></div>
+    </article>
+    <aside class="side-sticky">
+      <aside class="side-ad" aria-label="广告位">
+  <span class="ad-label">广告</span>
+  <h3>Clash 机场推荐</h3>
+  <p>香港 / 东京 / 新加坡 / 圣何塞 四地中转，一份订阅全平台通用，晚高峰不挤。</p>
+  <ul>
+    <li><span>HK-01 香港</span><b>19 ms</b></li>
+    <li><span>JP-02 东京</span><b>33 ms</b></li>
+    <li><span>SG-03 新加坡</span><b>52 ms</b></li>
+    <li><span>US-04 圣何塞</span><b>138 ms</b></li>
+  </ul>
+  <a class="side-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">加速器下载</a>
+</aside>
+      <div class="card">
+        <h3 style="font-size:15.5px">关于这些文章</h3>
+        <p style="font-size:13.6px">写的人就是值守线路的那几个人。数据来自入口机探测记录和工单复现，能贴的都贴了，不能贴的（涉及用户隐私）做了脱敏。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</main><footer class="foot">
+<div class="wrap foot-grid">
+  <div>
+    <p class="foot-name">XFLTD 养鸡场 <i>XFLTD Farm Network</i></p>
+    <p>我们在华东、华南各放一个入口，往香港、东京、新加坡、圣何塞铺了四条独立中转，客户端按实时丢包换路。PC、手机、平板、软路由共用一份订阅，换设备不用重新配置。</p>
+    <p class="foot-meta">客服电话：400-726-9318（9:00–23:00 人工）<br>客服邮箱：<a href="mailto:support@xfltdjichang.com.cn">support@xfltdjichang.com.cn</a><br>线路巡检：每日 04:00 / 16:00 两轮</p>
+  </div>
+  <div><p class="foot-h">产品</p><ul>
+    <li><a href="./../../download/">客户端下载</a></li>
+    <li><a href="./../../pricing/">套餐与计费</a></li>
+    <li><a href="./../../features/">线路与节点</a></li>
+    <li><a href="./../../status/">线路监测</a></li>
+  </ul></div>
+  <div><p class="foot-h">帮助</p><ul>
+    <li><a href="./../../guide/">配置教程</a></li>
+    <li><a href="./../../guide/first-run/">首次连接</a></li>
+    <li><a href="./../../faq/">常见问题</a></li>
+    <li><a href="./../../contact/">联系我们</a></li>
+  </ul></div>
+  <div><p class="foot-h">关于</p><ul>
+    <li><a href="./../../about/">关于 XFLTD</a></li>
+    <li><a href="./../../articles/">技术笔记</a></li>
+    <li><a href="./../../legal/terms/">服务条款</a></li>
+    <li><a href="./../../legal/privacy/">隐私说明</a></li>
+  </ul></div>
+</div>
+<div class="wrap foot-end">
+  <p>© 2026 XFLTD 养鸡场 · xfltdjichang.com.cn · 线路数据与文章由运维组自行整理</p>
+  <p><a href="./../../legal/terms/">服务条款</a> · <a href="./../../legal/privacy/">隐私说明</a> · <a href="./../../sitemap.xml">网站地图</a></p>
+</div>
+</footer>
+<button class="totop" type="button" aria-label="回到顶部">↑</button>
+<div class="popup-ad" id="popupAd" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="./../../assets/ad-popup.png" alt="Clash 机场推荐广告" decoding="async" referrerpolicy="no-referrer" data-fb="1" data-fallback="./../../assets/ad-popup.png" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="./../../assets/js/main.js" defer></script>
+</body>
+</html>
